@@ -520,10 +520,16 @@
       "/bookorbit-self-hosted-library",
       "/ultimate-home-server-part-2-jellyfin",
       "/ultimate-home-server-part-3-arr-stack",
-      "/ultimate-home-server-part-4-ssl-certificates"
+      "/ultimate-home-server-part-4-ssl-certificates",
+      "/pocket-id-v3-immich"
     ],
     "icon": "/app-icons/docker.png",
     "videos": [
+      {
+        "id": "owEeWpFxJIs",
+        "title": "One Login for My Self-Hosted Apps (Pocket ID v3)",
+        "published": "2026-12-21"
+      },
       {
         "id": "NEnifr8QIas",
         "title": "Docker is for EVERYONE (learn it RIGHT NOW)",
@@ -891,10 +897,16 @@
     "category": "Files & Photos",
     "description": "Self-host photo and video backups.",
     "coverage": [
-      "/self-host-immich-photo-backup"
+      "/self-host-immich-photo-backup",
+      "/pocket-id-v3-immich"
     ],
     "icon": "/app-icons/immich.png",
     "videos": [
+      {
+        "id": "owEeWpFxJIs",
+        "title": "One Login for My Self-Hosted Apps (Pocket ID v3)",
+        "published": "2026-12-21"
+      },
       {
         "id": "lJAGKnudZ8A",
         "title": "ULTIMATE Immich Guide - DITCH Google/Amazon Photos",
@@ -1762,12 +1774,18 @@
     "id": "pocket-id",
     "name": "Pocket ID",
     "category": "Networking",
-    "description": "Add passkey-based authentication to a self-hosted NetBird setup.",
+    "description": "Use a passkey to sign in to self-hosted apps that support OpenID Connect.",
     "coverage": [
-      "/self-host-netbird-pocketid"
+      "/self-host-netbird-pocketid",
+      "/pocket-id-v3-immich"
     ],
     "icon": "/app-icons/pocket-id.png",
     "videos": [
+      {
+        "id": "owEeWpFxJIs",
+        "title": "One Login for My Self-Hosted Apps (Pocket ID v3)",
+        "published": "2026-12-21"
+      },
       {
         "id": "z0HPuNFkmt4",
         "title": "REAL Self-Hosted Remote Access for YOUR Home Server",

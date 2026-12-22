@@ -1,0 +1,218 @@
+export const title = "Upgrading to Pocket ID v3 and signing in to Immich with a passkey"
+export const description = "Back up Pocket ID, upgrade from v2 to v3 with Docker Compose and link your existing Immich account so you can sign in with a passkey on your phone or computer."
+export const date = "2026-12-21"
+export const authors = ["Brandon Hopkins"]
+export const categories = ["Guides"]
+export const tags = ["Pocket ID", "Immich", "Docker", "Self-Host", "Homelab"]
+export const cover = "/docs-static/img/2026/12/pocket-id-v3-immich/cover.jpg"
+
+import {YouTube} from "@/components/YouTube"
+
+<YouTube videoId="owEeWpFxJIs" title="One Login for My Self-Hosted Apps (Pocket ID v3)" />
+
+## What is Pocket ID?
+
+I've been using [Pocket ID](https://pocket-id.org/) to log in to Home Assistant and NetBird for a while now. So you'd think I'd see at least two things under My apps. Mine was completely empty.
+
+Pocket ID is an [OpenID Connect](https://openid.net/developers/how-connect-works/) (OIDC) provider you can host yourself. If you've ever clicked "Sign in with Google" on a website, it's pretty much the same idea. In my case, [Immich](https://immich.app/) sends me over to my own Pocket ID server where I can sign in with Face ID on my phone or a passkey in my password manager. That's the same passkey I use for NetBird.
+
+I'm upgrading from 2.19 to v3, linking my existing Immich account and turning that empty page into a little dashboard. If you're starting from scratch, follow the [Pocket ID install instructions](https://pocket-id.org/docs/setup/installation), [create your admin account](https://pocket-id.org/docs/setup/first-admin) and check out my [Immich setup guide](/self-host-immich-photo-backup). Already running Pocket ID v3? [Skip down to adding Immich](#adding-immich-to-pocket-id).
+
+## Back up Pocket ID first
+
+I decided to live on the wild side in the video and skipped this part. I do recommend making a backup. Once v3 upgrades the database, changing the image tag back to `v2` won't get you back in.
+
+I run Pocket ID on a VPS so I can still sign in to services outside my homelab if my home internet goes down. Good luck getting to my photos, though.
+
+If you followed my [NetBird and Pocket ID guide](/self-host-netbird-pocketid), both containers are in `~/services/compose.yaml`. We'll stop just Pocket ID so we don't kill our NetBird connection to the server.
+
+```bash
+cd ~/services
+docker compose ps
+```
+
+<Note>
+Using PostgreSQL? Skip the SQLite script below. Save your Compose file and `.env` if you have one. Stop Pocket ID with `docker compose stop pocket-id` and follow [Pocket ID's backup instructions](https://pocket-id.org/docs/setup/backups) to back up your database, uploads and encryption key.
+</Note>
+
+For SQLite, run this from your Compose folder while v2 is running. My key is in `pocket-id/key/encryption_key`. Adjust that path if yours is different. The script also saves `.env` if you have one.
+
+```bash
+(
+  set -e
+  id=$(docker compose ps -q pocket-id)
+  test -n "$id" || { echo "Pocket ID isn't running"; exit 1; }
+  backup=$(mktemp -d "$HOME/pocket-id-v2.XXXXXXXX")
+  sudo cp -aL ./compose.yaml "$backup/"
+  if [ -f ./.env ]; then
+    sudo cp -aL ./.env "$backup/"
+  fi
+  if [ -d ./pocket-id/key ]; then
+    sudo cp -aL ./pocket-id/key "$backup/"
+    sudo test -s "$backup/key/encryption_key"
+  fi
+
+  docker compose stop pocket-id
+  trap 'docker compose start pocket-id' EXIT
+  docker run --rm --network none --volumes-from "$id:ro" \
+    -v "$backup:/backup" busybox:1.37 cp -a /app/data /backup/
+  sudo test -s "$backup/data/pocket-id.db"
+  sudo ls -la "$backup" "$backup/data"
+  trap - EXIT
+  echo "$backup"
+)
+```
+
+The script stops Pocket ID so SQLite can't change the database mid-copy. BusyBox [uses the same mounts](https://docs.docker.com/engine/storage/volumes/#back-up-a-volume) to read `/app/data`, whether you have a regular folder or a named Docker volume. If the copy or database check fails, the script starts v2 again. Fix the error and rerun it before moving on.
+
+On success, Pocket ID stays stopped. Check the folder printed at the end for your database, uploads and original encryption key. Keep an encrypted copy off the VPS.
+
+## Upgrading to v3 with Docker Compose
+
+In `compose.yaml` I'm changing the image tag to `v3` and adding a cache volume. Keep your existing `/app/data` mount, volume declarations, network settings, `APP_URL` and encryption key. If your key is in `.env`, leave out the `/key` mount.
+
+```yaml
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3
+    volumes:
+      - ./pocket-id/data:/app/data
+      - ./pocket-id/key:/key
+      - pocket-id-cache:/app/cache
+
+volumes:
+  pocket-id-cache:
+```
+
+Do note that the second `volumes:` lines up with `services:`. If you already have one at the bottom of your file, just drop `pocket-id-cache:` in there. Pocket ID can rebuild the cache, so you can leave it out of your backups.
+
+Remove `PUID` and `PGID` from your Compose file or `.env` if you have them. If your NAS needs a specific user, [set up the custom permissions](#using-a-custom-user-on-a-nas) before running the next command.
+
+### Setting data permissions
+
+Leave the stopped v2 container in place. We'll use its mounts to give v3 write access to `/app/data`. The default user and group are `65532`. If you set a custom user, substitute your IDs in both commands.
+
+```bash
+docker run --rm --network none \
+  --volumes-from "$(docker compose ps -aq pocket-id)" \
+  busybox:1.37 chown -R 65532:65532 /app/data
+```
+
+If you use my dedicated `./pocket-id/key` folder, [v3 needs to read the key](https://pocket-id.org/docs/advanced/hardening#run-the-container-read-only) too. This keeps the same key private to that user. Skip this command if you use `ENCRYPTION_KEY` in `.env`.
+
+```bash
+docker run --rm --network none \
+  --mount "type=bind,src=$PWD/pocket-id/key,dst=/key" \
+  busybox:1.37 sh -ec '
+    chmod 700 /key
+    chmod 600 /key/encryption_key
+    chown 65532:65532 /key /key/encryption_key
+  '
+```
+
+For SQLite, change `DB_CONNECTION_STRING=/app/data/pocket-id.db` to `DB_CONNECTION_STRING=/app/data` if you set it. Mine was unset, so I left it alone. Check [what else changed](https://pocket-id.org/docs/setup/upgrade-to-v3#what-changed) if you use environment variables for email or other settings.
+
+```bash
+docker compose config -q
+docker compose pull pocket-id
+docker compose up -d --no-deps pocket-id
+docker compose logs -f pocket-id
+```
+
+Pocket ID downloads the [upgrade tool](https://pocket-id.org/docs/setup/upgrade-to-v3) on first start, so give it a minute if you see a 503. Once the logs say `The database is up to date`, hit Ctrl+C, refresh the page and sign in with your existing passkey. If you get the initial setup screen, [check your data mount](#going-back-to-v2) before doing anything else.
+
+Under My account, open Passkeys and click Add passkey. I'd put a second one on a different device or a hardware security key. It's real nice having one login for everything right up until you lose the only device you can log in with.
+
+## Adding Immich to Pocket ID
+
+I keep Immich at home on a private domain. Your browser needs to reach both servers, and Immich needs to reach Pocket ID. If you use NetBird to get to your photos, go ahead and connect first.
+
+Open both apps in separate tabs and sign in as an admin. I'm using `https://photos.example.com` for Immich and `https://id.example.com` for Pocket ID. Swap in your own domains.
+
+In Pocket ID, go to Administration, open Clients and click Add client. Name it `Immich`, leave Confidential selected and enter `https://photos.example.com/auth/login` as the Callback URL. Click Create client and save the secret in your password manager. You only get to see it once.
+
+Under General, scroll down to Redirects and enter the other two [Immich callbacks](https://pocket-id.org/docs/client-examples/immich). Click Add after each one, save and make sure you have all three.
+
+- `https://photos.example.com/auth/login` signs you in from a browser.
+- `https://photos.example.com/user-settings` lets you link your existing account.
+- `app.immich:///oauth-callback` returns you to the Android or iOS app.
+
+![Pocket ID's Redirects section with the two Immich web addresses and the mobile callback saved](/docs-static/img/2026/12/pocket-id-v3-immich/redirects.png)
+
+Yes, there are three slashes in that last one. Leave it exactly like that. If you use multiple domains, [add both web callbacks for each one](https://docs.immich.app/administration/oauth/). Use HTTPS. Pocket ID v3 rejects plain HTTP callbacks to a LAN IP by default.
+
+Now open Access. A new client starts out with nobody allowed to sign in. I picked All users. If only your family needs access, pick Selected groups and allow your family group. Confirm and save.
+
+### Setting up OAuth in Immich
+
+In Immich, click your profile picture and go to Administration, then Settings. Expand Authentication Settings, open OAuth and enable Login with OAuth.
+
+1. Copy the Discovery URL from the client's General tab in Pocket ID into Issuer URL. In my example that's `https://id.example.com/.well-known/openid-configuration`.
+2. Copy over the Client ID and paste your saved Immich secret into Client Secret. Your Pocket ID encryption key stays out of these settings.
+3. Leave Scope at `openid email profile`. I changed Button Text to `Login with Pocket ID`.
+
+The callbacks point to Immich and the Issuer URL points to Pocket ID. Opening the Discovery URL should give you a page full of JSON.
+
+Immich enables Auto Register by default, so a first sign-in can create a new account. I already have a whole heck of a lot of photos in mine, so I'd turn that off while linking it. Leave Auto Launch off and password login enabled for now, then save.
+
+## Linking your existing Immich account
+
+My first attempt got all the way to "Continue to Immich" and failed. I think I pasted in the wrong client secret. Big shocker. I'd go ahead and link the account while you're still logged in to Immich with your password.
+
+1. In Immich, click your profile picture and go to Account Settings.
+2. Expand OAuth, click Link to OAuth and sign in with the Pocket ID account you want to use.
+3. Once Immich says you're linked, leave that tab open. Open Immich in a private window and click Login with Pocket ID.
+
+And there we go. I was right back in my photo library. I'd open an album you recognize to make sure you landed in the same account. Then try it on your phone. If either login fails, [check the callbacks and client secret](#immich-login-errors).
+
+You can disable password login under Authentication Settings. Personally, I'd make sure I could [get back into Immich](#getting-back-into-immich) if that VPS went offline before turning it off.
+
+## Using My apps as a dashboard
+
+Remember my empty My apps page? Open the Immich client in Pocket ID and set the [Launch URL](https://pocket-id.org/docs/guides/clients#show-the-app-on-my-apps) under General to `https://photos.example.com`. This is the address you'd bookmark. Anyone you've given access to can now see Immich before their first sign-in. Without a launch URL it'll only show up under Others after they've used it.
+
+Click Choose logo, search for Immich and save. Pocket ID pulls the icons from [selfh.st](https://selfh.st/icons/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). In My apps, click the three dots on Immich and select Pin. I did the same thing with NetBird.
+
+![Pocket ID's My apps page with NetBird pinned and the Pin option open on Immich](/docs-static/img/2026/12/pocket-id-v3-immich/my-apps.png)
+
+So now I can click NetBird, sign in with Pocket ID and there's my list of machines. Check out [the other client examples](https://pocket-id.org/docs/client-examples) and let me know what you guys are using Pocket ID with. With all that, I do hope you have an absolutely beautiful day.
+
+## Troubleshooting and alternative configurations
+
+### Using a custom user on a NAS
+
+If your NAS uses `1000:1000`, set `user: "1000:1000"` alongside `image` under `pocket-id`. Use your own user and group IDs throughout.
+
+Replace `pocket-id-cache:/app/cache` with `./pocket-id/cache:/app/cache`. Remove the `pocket-id-cache:` declaration at the bottom and the top-level `volumes:` line if it's now empty.
+
+```bash
+mkdir -p ./pocket-id/cache
+sudo chown -R 1000:1000 ./pocket-id/cache
+```
+
+The filesystem needs to allow the upgrade tool to run from the cache. Go back to [setting data permissions](#setting-data-permissions) and use those same IDs.
+
+### Going back to v2
+
+If v3 asks you to set up a new account, first check that `/app/data` still points to your original folder or volume.
+
+Stop Pocket ID. Restore your v2 Compose file and `.env` if you had one. Put the original key folder back with its old ownership and permissions if you used a key file. If you use PostgreSQL, restore your v2 database dump too.
+
+- For a regular folder, move the upgraded folder aside and restore the backed-up `data` folder with `sudo cp -a` to preserve ownership.
+- For a named volume, copy the contents of `data` into a fresh volume. Now edit the restored Compose file to mount that volume at `/app/data`. Leave the upgraded volume alone.
+
+Double check the mount with `docker compose config` before running `docker compose up -d --no-deps pocket-id` to start v2. Keep that config output private since it can include your keys.
+
+### Immich login errors
+
+If account linking fails, check `/user-settings`. If only your phone fails, check `app.immich:///oauth-callback`. If Pocket ID accepts your passkey but Immich errors out on the way back, double check the Client ID and secret. You can [generate a new secret under Credentials](https://pocket-id.org/docs/guides/clients#rotate-a-secret-without-downtime) and test it before removing the old one.
+
+### Getting back into Immich
+
+If you disabled password login, run this on your Immich server to [turn it back on](https://docs.immich.app/administration/server-commands/). I'm using the default container name here.
+
+```bash
+docker exec immich_server immich-admin enable-password-login
+```
+
+If Auto Launch keeps sending you to Pocket ID, open `https://photos.example.com/auth/login?autoLaunch=0` with your own domain to get back to the password login screen.
