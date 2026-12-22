@@ -6,6 +6,10 @@ export const categories = ["Guides"]
 export const tags = ["Pocket ID", "Immich", "Docker", "Self-Host", "Homelab"]
 export const cover = "/docs-static/img/2026/12/pocket-id-v3-immich/cover.jpg"
 
+import {YouTube} from "@/components/YouTube"
+
+<YouTube videoId="owEeWpFxJIs" title="One Login for My Self-Hosted Apps (Pocket ID v3)" />
+
 I've been using Pocket ID to log in to Home Assistant and NetBird for a while now. So you would think if I clicked on My apps I'd see at least two applications in there. Mine was completely empty.
 
 Well, I finally got around to updating [Pocket ID](https://pocket-id.org/) from 2.19 to v3 and now I can use that page as a little dashboard. I went ahead and added [Immich](https://immich.app/) while I was in there. Now, I already have a whole heck of a lot of photos in Immich. I want to click "Login with Pocket ID" and end up in that same account.
@@ -25,30 +29,41 @@ If you followed my [NetBird and Pocket ID setup](/self-host-netbird-pocketid), w
 ```bash
 cd ~/services
 docker compose ps
-ls -ld ./pocket-id/data ./pocket-id/key ./compose.yaml
+ls -ld ./pocket-id/data ./compose.yaml
 ```
 
 Real quick, open your Compose file and look at what's to the left of `:/app/data`. In my NetBird setup it's `./pocket-id/data`. If yours says `./data:/app/data`, use `./data` in the commands below. If it says `pocket-id-data:/app/data`, that's a named Docker volume. Follow Docker's [volume backup instructions](https://docs.docker.com/engine/storage/volumes/#back-up-a-volume) for that one and keep the same volume mounted when you upgrade.
 
-You'll also want the original encryption key. In that setup we generated a file called `pocket-id/key/encryption_key`. Keep the file exactly as it is. If you set `ENCRYPTION_KEY` in a `.env` file, substitute `./.env` for `./pocket-id/key` in the copy command.
+In the NetBird guide we saved the encryption key in `pocket-id/key/encryption_key`. Yours might be in `.env` instead. Either way, if you have a `.env` file, back it up too. We may need to change the database path in there in a minute.
 
-For the SQLite setup from my NetBird article, run this from the same directory.
+For the SQLite setup from that guide, run this from the same directory.
 
 ```bash
-backup=$(mktemp -d "$HOME/pocket-id-v2.XXXXXXXX") &&
-  docker compose stop pocket-id &&
-  sudo cp -a ./pocket-id/data ./pocket-id/key ./compose.yaml "$backup/" &&
-  sudo ls -la "$backup/" &&
+(
+  set -e
+  backup=$(mktemp -d "$HOME/pocket-id-v2.XXXXXXXX")
+  sudo cp -a ./compose.yaml "$backup/"
+  if [ -f ./.env ]; then
+    sudo cp -aL ./.env "$backup/"
+  fi
+  if [ -d ./pocket-id/key ]; then
+    sudo cp -a ./pocket-id/key "$backup/"
+  fi
+
+  docker compose stop pocket-id
+  sudo cp -a ./pocket-id/data "$backup/"
+  sudo ls -la "$backup/"
   echo "$backup"
+)
 ```
 
-That prints the location of your backup when it's done. Make sure you've got the whole data folder, including your uploads, the original key and your Compose file. We stopped Pocket ID so SQLite wouldn't be writing to the database while we copied it. Keep an encrypted copy of that backup somewhere off the VPS.
+We stopped Pocket ID so SQLite wouldn't be writing to the database while we copied it. The last line gives you the location of the backup. Double check that you have the whole data folder, including your uploads, and the original encryption key. Keep an encrypted copy somewhere off the VPS.
 
 If you're using PostgreSQL, take a database dump as well and make sure you've got your uploads wherever you configured Pocket ID to store them. Check out [Pocket ID's backup and restore instructions](https://pocket-id.org/docs/setup/backups) before going any further.
 
 ## Upgrading to v3 with Docker Compose
 
-Open `compose.yaml` and change the image for the `pocket-id` service to `ghcr.io/pocket-id/pocket-id:v3`. Keep your existing network settings, `APP_URL` and encryption key. Under `volumes` we're adding one line for the cache. I'm only showing the lines you need for reference here. Leave the rest of your file in place.
+Open `compose.yaml` and change the image for the `pocket-id` service to `ghcr.io/pocket-id/pocket-id:v3`. Keep your existing network settings, `APP_URL` and encryption key. Under `volumes` we're adding one line for the cache. Leave the rest of your file in place. If your key is in `.env`, keep using that and leave out the `/key` mount below.
 
 ```yaml
 services:
@@ -65,15 +80,24 @@ volumes:
 
 Do note that the second `volumes:` lines up with `services:`. If you've already got a volumes section at the bottom of your file, drop `pocket-id-cache:` in there. Docker manages that one for us. Pocket ID can rebuild the cache, so you can leave it out of your backups.
 
-Pocket ID now runs as user and group `65532` by default. Remove `PUID` and `PGID` if you have them in your `.env` or Compose file. If your NAS needs a specific owner you can set `user: "1000:1000"` under `pocket-id` using your own IDs and use those IDs for the folder permissions as well.
+Remove `PUID` and `PGID` if you have them in your `.env` or Compose file. Pocket ID now runs as user and group `65532` by default. If your NAS needs a specific user, skip the next command and use the second example instead.
 
-With my setup I just need to give the default user write access to the Pocket ID data directory.
+With the default user and the new Docker volume above, I just need to give Pocket ID write access to the data directory.
 
 ```bash
 sudo chown -R 65532:65532 ./pocket-id/data
 ```
 
-If you're following the [v3 upgrade guide](https://pocket-id.org/docs/setup/upgrade-to-v3) and using `./cache:/app/cache` instead, create that folder and give it the same ownership. The upgrade tool runs out of there, so the filesystem needs to allow execution.
+For a custom user I'd use a regular folder for the cache too so you can set permissions on both folders right from the host. If your user and group IDs are both `1000`, set `user: "1000:1000"` under `pocket-id`, right alongside `image`.
+
+Replace `pocket-id-cache:/app/cache` with `./pocket-id/cache:/app/cache` and remove the `pocket-id-cache:` entry at the bottom. If that leaves the top-level `volumes:` empty, remove that line too. Then run this with your own IDs.
+
+```bash
+mkdir -p ./pocket-id/cache
+sudo chown -R 1000:1000 ./pocket-id/data ./pocket-id/cache
+```
+
+That user also needs to be able to read your encryption key file if you're using one. The [v3 upgrade tool](https://pocket-id.org/docs/setup/upgrade-to-v3) runs out of the cache directory, so make sure the filesystem allows execution.
 
 I didn't have `DB_CONNECTION_STRING` set, so I left it alone. For SQLite, if you have `DB_CONNECTION_STRING=/app/data/pocket-id.db`, change it to `DB_CONNECTION_STRING=/app/data`. v3 wants the directory. If you've set up email or changed a bunch of settings through environment variables, check [what changed in v3](https://pocket-id.org/docs/setup/upgrade-to-v3#what-changed) before starting it up.
 
@@ -86,9 +110,11 @@ docker compose logs -f pocket-id
 
 On that first start Pocket ID downloads its upgrade tool from GitHub. Give it a minute if the web page comes back with a 503. Once you see `The database is up to date`, hit Ctrl+C to stop following the logs, refresh the page and sign in with your existing passkey.
 
-If you get a fresh setup screen, stop there and double check the path you mounted at `/app/data`. If you need to go back to v2, stop the container, move the upgraded data aside and restore your original data folder, key and Compose file together before starting v2.
+If you get a fresh setup screen, stop there and double check the path you mounted at `/app/data`.
 
-While you're in there, go over to My account, open Passkeys and click Add passkey. I'd put a second one on a different device or a hardware security key. It's real nice having one login for all this stuff right up until you lose the only device you can log in with.
+If you need to go back to v2, stop Pocket ID and move the upgraded data folder aside. Put the original data folder, encryption key and Compose file back where they were. If you had a `.env` file, restore that too before starting v2, even if you keep the key in a separate file. Otherwise v2 could be trying to open `/app/data` as a database file.
+
+Once you're signed in to v3, go over to My account, open Passkeys and click Add passkey. I'd put a second one on a different device or a hardware security key. It's real nice having one login for all this stuff right up until you lose the only device you can log in with.
 
 ## Adding Immich to Pocket ID
 
