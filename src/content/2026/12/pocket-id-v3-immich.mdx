@@ -35,7 +35,7 @@ docker compose ps
 Using PostgreSQL? Skip the SQLite script below. Save your Compose file and `.env` if you have one. Stop Pocket ID with `docker compose stop pocket-id` and follow [Pocket ID's backup instructions](https://pocket-id.org/docs/setup/backups) to back up your database, uploads and encryption key.
 </Note>
 
-For the default SQLite setup, run this from your Compose folder with v2 still running. In my NetBird setup the encryption key lives in `pocket-id/key/encryption_key`. If you keep it somewhere else, adjust the path first. The script saves `.env` too, even if you keep the key in a separate file.
+For SQLite, run this from your Compose folder while v2 is running. My key is in `pocket-id/key/encryption_key`. Adjust that path if yours is different. The script also saves `.env` if you have one.
 
 ```bash
 (
@@ -69,7 +69,7 @@ On success, Pocket ID stays stopped. Check the folder printed at the end for you
 
 ## Upgrading to v3 with Docker Compose
 
-Open `compose.yaml`, change the image tag to `v3` and add the cache volume. I'm only showing the part I'm editing here. Keep your existing `/app/data` mount, volume declarations, network settings, `APP_URL` and encryption key. If your key is in `.env`, leave out the `/key` mount.
+In `compose.yaml` I'm changing the image tag to `v3` and adding a cache volume. Keep your existing `/app/data` mount, volume declarations, network settings, `APP_URL` and encryption key. If your key is in `.env`, leave out the `/key` mount.
 
 ```yaml
 services:
@@ -90,7 +90,7 @@ Remove `PUID` and `PGID` from your Compose file or `.env` if you have them. If y
 
 ### Setting data permissions
 
-By default, v3 runs as user and group `65532`. Leave the v2 container stopped and in place for this next command. We're using its mounts again to give that user write access to the data we just backed up. Substitute your own IDs if you set a custom user.
+Leave the stopped v2 container in place. We'll use its mounts to give v3 write access to `/app/data`. The default user and group are `65532`. If you set a custom user, substitute your IDs in both commands.
 
 ```bash
 docker run --rm --network none \
@@ -98,7 +98,19 @@ docker run --rm --network none \
   busybox:1.37 chown -R 65532:65532 /app/data
 ```
 
-I didn't have `DB_CONNECTION_STRING` set, so I left it alone. If yours points to `/app/data/pocket-id.db`, change it to `/app/data`. Pocket ID v3 wants the directory for SQLite. Check [what else changed](https://pocket-id.org/docs/setup/upgrade-to-v3#what-changed) if you configure email or other settings through environment variables.
+If you use my dedicated `./pocket-id/key` folder, [v3 needs to read the key](https://pocket-id.org/docs/advanced/hardening#run-the-container-read-only) too. This keeps the same key private to that user. Skip this command if you use `ENCRYPTION_KEY` in `.env`.
+
+```bash
+docker run --rm --network none \
+  --mount "type=bind,src=$PWD/pocket-id/key,dst=/key" \
+  busybox:1.37 sh -ec '
+    chmod 700 /key
+    chmod 600 /key/encryption_key
+    chown 65532:65532 /key /key/encryption_key
+  '
+```
+
+For SQLite, change `DB_CONNECTION_STRING=/app/data/pocket-id.db` to `DB_CONNECTION_STRING=/app/data` if you set it. Mine was unset, so I left it alone. Check [what else changed](https://pocket-id.org/docs/setup/upgrade-to-v3#what-changed) if you use environment variables for email or other settings.
 
 ```bash
 docker compose config -q
@@ -119,7 +131,7 @@ Open both apps in separate tabs and sign in as an admin. I'm using `https://phot
 
 In Pocket ID, go to Administration, open Clients and click Add client. Name it `Immich`, leave Confidential selected and enter `https://photos.example.com/auth/login` as the Callback URL. Click Create client and save the secret in your password manager. You only get to see it once.
 
-Under General you'll see the Client ID and Discovery URL we'll need in a minute. Scroll down to Redirects and enter the other two [Immich callbacks](https://pocket-id.org/docs/client-examples/immich), clicking Add after each one. Save your changes and make sure you have all three.
+Under General, scroll down to Redirects and enter the other two [Immich callbacks](https://pocket-id.org/docs/client-examples/immich). Click Add after each one, save and make sure you have all three.
 
 - `https://photos.example.com/auth/login` signs you in from a browser.
 - `https://photos.example.com/user-settings` lets you link your existing account.
@@ -136,10 +148,10 @@ Now open Access. A new client starts out with nobody allowed to sign in. I picke
 In Immich, click your profile picture and go to Administration, then Settings. Expand Authentication Settings, open OAuth and enable Login with OAuth.
 
 1. Copy the Discovery URL from the client's General tab in Pocket ID into Issuer URL. In my example that's `https://id.example.com/.well-known/openid-configuration`.
-2. Copy over the Client ID and paste the secret you saved when you created the Immich client into Client Secret. Keep the Pocket ID encryption key we backed up earlier out of these settings.
+2. Copy over the Client ID and paste your saved Immich secret into Client Secret. Your Pocket ID encryption key stays out of these settings.
 3. Leave Scope at `openid email profile`. I changed Button Text to `Login with Pocket ID`.
 
-Real quick, the callbacks point to Immich and the Issuer URL points to Pocket ID. Open the Discovery URL in a browser and you should get a page full of JSON.
+The callbacks point to Immich and the Issuer URL points to Pocket ID. Opening the Discovery URL should give you a page full of JSON.
 
 Immich enables Auto Register by default, so a first sign-in can create a new account. I already have a whole heck of a lot of photos in mine, so I'd turn that off while linking it. Leave Auto Launch off and password login enabled for now, then save.
 
@@ -178,17 +190,18 @@ mkdir -p ./pocket-id/cache
 sudo chown -R 1000:1000 ./pocket-id/cache
 ```
 
-Your user needs to be able to read the key file, and the filesystem has to allow the upgrade tool to run from the cache. Go back to [setting data permissions](#setting-data-permissions) and use those same IDs for `/app/data`.
+The filesystem needs to allow the upgrade tool to run from the cache. Go back to [setting data permissions](#setting-data-permissions) and use those same IDs.
 
 ### Going back to v2
 
 If v3 asks you to set up a new account, first check that `/app/data` still points to your original folder or volume.
 
-To roll back, stop Pocket ID. If you use PostgreSQL, restore your v2 database dump as well.
+Stop Pocket ID. Restore your v2 Compose file and `.env` if you had one. Put the original key folder back with its old ownership and permissions if you used a key file. If you use PostgreSQL, restore your v2 database dump too.
 
-For a regular folder, move the upgraded folder aside and restore the backed-up `data` folder with `sudo cp -a` to preserve ownership. For a named volume, copy the contents of `data` into a fresh volume and mount it at `/app/data`. Keep the upgraded volume separate.
+- For a regular folder, move the upgraded folder aside and restore the backed-up `data` folder with `sudo cp -a` to preserve ownership.
+- For a named volume, copy the contents of `data` into a fresh volume. Now edit the restored Compose file to mount that volume at `/app/data`. Leave the upgraded volume alone.
 
-Restore your original Compose settings and encryption key before starting v2. Put your old `.env` back too if you had one. Otherwise v2 could try to open `/app/data` as a SQLite file.
+Double check the mount with `docker compose config` before running `docker compose up -d --no-deps pocket-id` to start v2. Keep that config output private since it can include your keys.
 
 ### Immich login errors
 
