@@ -27,7 +27,12 @@
   ],
   "sources": [
     "https://pocket-id.org",
+    "https://pocket-id.org/docs/setup/upgrade-to-v3",
+    "https://pocket-id.org/docs/client-examples/immich",
     "https://github.com/pocket-id/pocket-id#readme",
     "https://github.com/pocket-id/pocket-id/blob/HEAD/LICENSE"
-  ]
+  ],
+  "coverageNotes": {
+    "/self-host-netbird-pocketid": "This setup uses Pocket ID v2. Follow the v3 upgrade guide before changing the image tag on an existing server."
+  }
 }
