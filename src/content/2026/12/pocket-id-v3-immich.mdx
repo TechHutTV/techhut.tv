@@ -29,41 +29,53 @@ If you followed my [NetBird and Pocket ID setup](/self-host-netbird-pocketid), w
 ```bash
 cd ~/services
 docker compose ps
-ls -ld ./pocket-id/data ./compose.yaml
 ```
 
-Real quick, open your Compose file and look at what's to the left of `:/app/data`. In my NetBird setup it's `./pocket-id/data`. If yours says `./data:/app/data`, use `./data` in the commands below. If it says `pocket-id-data:/app/data`, that's a named Docker volume. Follow Docker's [volume backup instructions](https://docs.docker.com/engine/storage/volumes/#back-up-a-volume) for that one and keep the same volume mounted when you upgrade.
+Real quick, take a look at what's to the left of `:/app/data` in your Compose file. In my NetBird setup it's `./pocket-id/data`, a folder on the VPS. If yours says `pocket-id-data:/app/data`, Docker manages that folder for you in a named volume. Leave that line alone either way.
 
-In the NetBird guide we saved the encryption key in `pocket-id/key/encryption_key`. Yours might be in `.env` instead. Either way, if you have a `.env` file, back it up too. We may need to change the database path in there in a minute.
+The nice thing here is [Docker lets us use those same mounts in a second container](https://docs.docker.com/engine/storage/volumes/#back-up-a-volume). So we can copy everything out of `/app/data` either way, even if we have no idea what Docker named the volume.
 
-For the SQLite setup from that guide, run this from the same directory.
+In the NetBird guide we saved the encryption key in `pocket-id/key/encryption_key`. Yours might be in `.env` instead. If you have a `.env` file, back it up even if you keep the key in a separate file. We may need to change the database path in there in a minute.
+
+This example is for the default SQLite database, `pocket-id.db`. Run it from the folder with `compose.yaml` while Pocket ID v2 is still running. If you keep your key somewhere else, adjust that path first. The `-L` on the copy commands follows symbolic links so we get the files they point to.
 
 ```bash
 (
   set -e
+  id=$(docker compose ps -q pocket-id)
+  test -n "$id" || { echo "Pocket ID isn't running"; exit 1; }
   backup=$(mktemp -d "$HOME/pocket-id-v2.XXXXXXXX")
-  sudo cp -a ./compose.yaml "$backup/"
+  sudo cp -aL ./compose.yaml "$backup/"
   if [ -f ./.env ]; then
     sudo cp -aL ./.env "$backup/"
   fi
   if [ -d ./pocket-id/key ]; then
-    sudo cp -a ./pocket-id/key "$backup/"
+    sudo cp -aL ./pocket-id/key "$backup/"
+    sudo test -s "$backup/key/encryption_key"
   fi
 
   docker compose stop pocket-id
-  sudo cp -a ./pocket-id/data "$backup/"
-  sudo ls -la "$backup/"
+  trap 'docker compose start pocket-id' EXIT
+  docker run --rm --network none --volumes-from "$id:ro" \
+    -v "$backup:/backup" busybox:1.37 cp -a /app/data /backup/
+  sudo test -s "$backup/data/pocket-id.db"
+  sudo ls -la "$backup" "$backup/data"
+  trap - EXIT
   echo "$backup"
 )
 ```
 
-We stopped Pocket ID so SQLite wouldn't be writing to the database while we copied it. The last line gives you the location of the backup. Double check that you have the whole data folder, including your uploads, and the original encryption key. Keep an encrypted copy somewhere off the VPS.
+We stop Pocket ID before copying the data so SQLite can't change anything halfway through. That little BusyBox container gets read-only access to the original files. If the copy or database check fails, the `trap` starts v2 back up. Fix the error and run the backup again before moving on.
+
+On success, Pocket ID stays stopped for the upgrade. The last line gives you the location of your backup. Double check that you've got the database, your uploads and the original encryption key. Keep an encrypted copy somewhere off the VPS.
 
 If you're using PostgreSQL, take a database dump as well and make sure you've got your uploads wherever you configured Pocket ID to store them. Check out [Pocket ID's backup and restore instructions](https://pocket-id.org/docs/setup/backups) before going any further.
 
 ## Upgrading to v3 with Docker Compose
 
-Open `compose.yaml` and change the image for the `pocket-id` service to `ghcr.io/pocket-id/pocket-id:v3`. Keep your existing network settings, `APP_URL` and encryption key. Under `volumes` we're adding one line for the cache. Leave the rest of your file in place. If your key is in `.env`, keep using that and leave out the `/key` mount below.
+Open `compose.yaml` and change the image for the `pocket-id` service to `ghcr.io/pocket-id/pocket-id:v3`. Keep your existing network settings, `APP_URL` and encryption key. Under `volumes` we're adding one line for the cache.
+
+Keep your existing `/app/data` mount and any volume declarations, even if they look different from mine. If your key is in `.env`, keep using that and leave out the `/key` mount below.
 
 ```yaml
 services:
@@ -80,21 +92,23 @@ volumes:
 
 Do note that the second `volumes:` lines up with `services:`. If you've already got a volumes section at the bottom of your file, drop `pocket-id-cache:` in there. Docker manages that one for us. Pocket ID can rebuild the cache, so you can leave it out of your backups.
 
-Remove `PUID` and `PGID` if you have them in your `.env` or Compose file. Pocket ID now runs as user and group `65532` by default. If your NAS needs a specific user, skip the next command and use the second example instead.
+Remove `PUID` and `PGID` if you have them in your `.env` or Compose file. Pocket ID now runs as user and group `65532` by default. If your NAS needs a specific user, substitute your own IDs in the command below.
 
-With the default user and the new Docker volume above, I just need to give Pocket ID write access to the data directory.
+I still have the stopped v2 container here. I'm going to use its mounts again so the ownership change applies to the same data we just backed up. Do this before you run `docker compose up`.
 
 ```bash
-sudo chown -R 65532:65532 ./pocket-id/data
+docker run --rm --network none \
+  --volumes-from "$(docker compose ps -aq pocket-id)" \
+  busybox:1.37 chown -R 65532:65532 /app/data
 ```
 
-For a custom user I'd use a regular folder for the cache too so you can set permissions on both folders right from the host. If your user and group IDs are both `1000`, set `user: "1000:1000"` under `pocket-id`, right alongside `image`.
+With the default user and a new cache volume, that's all I need to do for permissions. If you used your own IDs, set `user:` under `pocket-id`, right alongside `image`. For example, if you used `1000:1000` above, set `user: "1000:1000"`.
 
-Replace `pocket-id-cache:/app/cache` with `./pocket-id/cache:/app/cache` and remove the `pocket-id-cache:` entry at the bottom. If that leaves the top-level `volumes:` empty, remove that line too. Then run this with your own IDs.
+For that custom user I'd use a regular folder for the cache. Replace `pocket-id-cache:/app/cache` with `./pocket-id/cache:/app/cache` and remove the `pocket-id-cache:` entry at the bottom. If that leaves the top-level `volumes:` empty, remove that line too. Give the cache folder the same owner as your data.
 
 ```bash
 mkdir -p ./pocket-id/cache
-sudo chown -R 1000:1000 ./pocket-id/data ./pocket-id/cache
+sudo chown -R 1000:1000 ./pocket-id/cache
 ```
 
 That user also needs to be able to read your encryption key file if you're using one. The [v3 upgrade tool](https://pocket-id.org/docs/setup/upgrade-to-v3) runs out of the cache directory, so make sure the filesystem allows execution.
@@ -112,7 +126,9 @@ On that first start Pocket ID downloads its upgrade tool from GitHub. Give it a 
 
 If you get a fresh setup screen, stop there and double check the path you mounted at `/app/data`.
 
-If you need to go back to v2, stop Pocket ID and move the upgraded data folder aside. Put the original data folder, encryption key and Compose file back where they were. If you had a `.env` file, restore that too before starting v2, even if you keep the key in a separate file. Otherwise v2 could be trying to open `/app/data` as a database file.
+If you need to go back to v2, stop Pocket ID first. For a regular folder, move the upgraded folder aside and copy the backed-up `data` folder back to the original location with `sudo cp -a` to preserve ownership. For a named volume, restore the contents of `data` into a fresh volume and mount that at `/app/data` in your v2 Compose file. Keep the upgraded volume separate.
+
+Before you start v2 again, put your original Compose settings and encryption key back. Restore your original `.env` too if you had one. Otherwise v2 could be trying to open `/app/data` as a database file.
 
 Once you're signed in to v3, go over to My account, open Passkeys and click Add passkey. I'd put a second one on a different device or a hardware security key. It's real nice having one login for all this stuff right up until you lose the only device you can log in with.
 
