@@ -70,7 +70,7 @@ After verifying a new repository or transfer against authoritative project sourc
 
 ### Refresh locally
 
-With Node.js 22 or later, run `npm run refresh:stars` from the project root. Set `GITHUB_TOKEN` or `GH_TOKEN` through the environment if available; do not put tokens in files or command arguments. Public repository metadata requires no write permission. Unauthenticated requests work but GitHub's lower rate limit may prevent refreshing the full directory in one run.
+With Node.js 24 and dependencies installed, run `npm run refresh:stars` from the project root. Set `GITHUB_TOKEN` or `GH_TOKEN` through the environment if available; do not put tokens in files or command arguments. Public repository metadata requires no write permission. Unauthenticated requests work but GitHub's lower rate limit may prevent refreshing the full directory in one run.
 
 The script validates the mapping and fetches each distinct repository once, serially. Requests time out after 15 seconds and retry transient failures at most twice. Rate limits honor `Retry-After` or the primary-limit reset; secondary limits without timing information wait at least a minute. A wait exceeding 60 seconds, exhausted rate-limit retries, or an authentication failure defers remaining requests to the next run. Logs report each attempt without response bodies or credentials.
 

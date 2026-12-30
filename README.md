@@ -7,13 +7,12 @@ We're glad that you want to contribute!
 - [Contributing to the site](#contributing-to-the-site)
 
 ### Requirements
-* node 16+
-* npm 8+
+* Node.js 24.x and its bundled npm
 
 ### Installation
 
 ```
-$ npm install
+$ npm ci
 ```
 
 ### Local Development

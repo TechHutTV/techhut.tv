@@ -1,6 +1,9 @@
 {
   "name": "techhut-tv",
   "version": "1.0.0",
+  "engines": {
+    "node": "24.x"
+  },
   "private": true,
   "type": "module",
   "scripts": {
@@ -28,6 +31,9 @@
     ]
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/outfit": "^6.0.1",
     "@fortawesome/fontawesome-svg-core": "^7.1.0",
     "@fortawesome/free-brands-svg-icons": "^7.1.0",
     "@fortawesome/free-solid-svg-icons": "^7.1.0",
@@ -56,6 +62,7 @@
     "next": "^15.5.12",
     "next-mdx-remote": "^6.0.0",
     "openapi-types": "^12.1.0",
+    "postcss": "^8.5.35",
     "postcss-focus-visible": "^8.0.2",
     "react": "18.2.0",
     "react-dom": "18.2.0",
@@ -77,5 +84,11 @@
     "eslint-config-next": "^15.5.12",
     "prettier": "^3.2.5",
     "prettier-plugin-tailwindcss": "^0.5.11"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    },
+    "postcss-selector-parser@<6.1.5": "6.1.6"
   }
 }

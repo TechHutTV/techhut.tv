@@ -10,7 +10,9 @@ import { useMobileNavigationStore } from '@/components/MobileNavigation'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 import '@/styles/tailwind.css'
-import { outfit, inter, jetbrainsMono } from '@/lib/fonts'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/outfit'
+import '@fontsource-variable/jetbrains-mono'
 import 'focus-visible'
 import {Layout} from "@/components/Layout";
 import {ToastContainer} from "react-toastify";
@@ -46,16 +48,6 @@ export default function App({ Component, pageProps }) {
   return (
     <ErrorBoundary>
       <AnalyticsPreferencesProvider>
-      <style jsx global>{`
-        :root {
-          --font-sans: ${inter.style.fontFamily};
-          --font-display: ${outfit.style.fontFamily};
-          --font-mono: ${jetbrainsMono.style.fontFamily};
-        }
-        html {
-          font-family: ${inter.style.fontFamily};
-        }
-      `}</style>
       <Head>
         <style>{dom.css()}</style>
         <title>{pageTitle}</title>

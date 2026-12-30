@@ -20,7 +20,7 @@ Internal documentation for contributors and maintainers of the TechHut website.
 ### Running Locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

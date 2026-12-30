@@ -29,5 +29,4 @@ yarn-error.log*
 .idea
 
 # Lock files (using npm)
-package-lock.json
 /yarn.lock
