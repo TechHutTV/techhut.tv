@@ -1,3 +1,4 @@
+import { articleMetadata } from '@/lib/articleSource.server'
 import { serialize } from 'next-mdx-remote/serialize'
 import { MDXRemote } from 'next-mdx-remote'
 import fs from 'fs'
@@ -14,26 +15,6 @@ const articleComponents = { ...mdxComponents, code: 'code' }
 
 export default function ArticlePage({ source }) {
   return <MDXRemote {...source} components={articleComponents} />
-}
-
-// Parse exports from MDX content (same logic as generate-articles.js)
-function parseExport(content, name) {
-  // Match: export const name = "value" (double quotes - can contain apostrophes)
-  const doubleQuoteMatch = content.match(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*"([^"]*?)"`))
-  if (doubleQuoteMatch) return doubleQuoteMatch[1]
-
-  // Match: export const name = 'value' (single quotes - can contain double quotes)
-  const singleQuoteMatch = content.match(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*'([^']*?)'`))
-  if (singleQuoteMatch) return singleQuoteMatch[1]
-
-  // Match: export const name = ["item1", "item2"]
-  const arrayMatch = content.match(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*\\[([^\\]]*?)\\]`))
-  if (arrayMatch) {
-    const items = arrayMatch[1].match(/"([^"]*?)"|'([^']*?)'/g)
-    return items ? items.map(item => item.slice(1, -1)) : []
-  }
-
-  return null
 }
 
 // Strip markdown formatting to get plain text (matches what rehype-slug sees)
@@ -110,16 +91,7 @@ export async function getStaticProps({ params }) {
   const filePath = path.join(process.cwd(), 'src/content', slugData.path)
   const rawContent = fs.readFileSync(filePath, 'utf-8')
 
-  // Extract exports
-  const title = parseExport(rawContent, 'title')
-  const description = parseExport(rawContent, 'description')
-  const date = parseExport(rawContent, 'date')
-  const authors = parseExport(rawContent, 'authors') || []
-  const categories = parseExport(rawContent, 'categories') || []
-  const tags = parseExport(rawContent, 'tags') || []
-  const cover = parseExport(rawContent, 'cover')
-  const imagePosition = parseExport(rawContent, 'imagePosition')
-
+  const metadata = articleMetadata(rawContent, slugData.path)
   const sections = extractSections(rawContent)
 
   // Let MDX remove top-level imports and exports so examples inside fences survive.
@@ -134,15 +106,8 @@ export async function getStaticProps({ params }) {
   return {
     props: {
       source,
-      title,
-      description,
-      date,
-      dateModified: slugData.dateModified || date,
-      authors,
-      categories,
-      tags,
-      cover: cover || null,
-      imagePosition: imagePosition || null,
+      ...metadata,
+      dateModified: slugData.dateModified || metadata.date,
       sections,
       editUrl: `https://github.com/TechHutTV/techhut.tv/tree/main/src/content/${slugData.path}`,
       isContentPage: true,

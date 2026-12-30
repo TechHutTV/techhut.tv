@@ -41,7 +41,7 @@ gen:articles → gen:slugmap → next dev
 
 **Output**: `src/data/articles.js`
 
-Scans all MDX files and extracts exports to create a sorted array of article metadata.
+Both generators use `scripts/article-files.mjs` to find articles and reject duplicate slugs. The index generator and article route use `src/lib/articleSource.server.js` to read literal exports from the MDX syntax tree. Examples inside code blocks are ignored. Missing required exports and unknown authors fail validation.
 
 **Process**:
 1. Recursively finds all `.mdx` files in content directory
@@ -60,6 +60,7 @@ export const articles = [
     dateModified: "2025-02-05",
     href: "/article-slug",
     cover: "/docs-static/img/2025/02/article-slug/cover.jpg",
+    coverBytes: 123456,
     categories: ["Guides"],
     tags: ["Linux", "Tutorial"]
   },
@@ -131,6 +132,25 @@ The generator and the live `/rss` route share the RSS 2.0 serializer in `src/lib
 - Categories and tags as RSS categories
 - Cover images as enclosures
 - Atom link for feed discovery
+
+## Pull request checks
+
+The read-only workflow in `.github/workflows/validate.yml` runs on pull requests. To reproduce it, use Node.js 24 with a full Git checkout. Run the production build in a separate copy if the development server is running.
+
+```sh
+npm ci
+npm run gen:articles
+npm run gen:slugmap
+npm run lint
+npm test
+npm run build
+node scripts/validate-app-build.mjs
+node scripts/validate-privacy-build.mjs
+npx playwright install chromium
+npm run test:browser
+```
+
+Playwright starts the production server on loopback port 34949. The checks compare article examples with server HTML, hydrated text and clipboard writes. They also check local media, internal links, fragments, tag listings, narrow layouts, keyboard navigation and hydration errors. The browser blocks third-party requests.
 
 ## Git Date Integration
 

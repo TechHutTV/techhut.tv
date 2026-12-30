@@ -32,10 +32,19 @@ const { Code, Pre } = await loadJsx('components/Code.jsx', {
 
 async function renderArticle(body) {
   const { default: ArticlePage, getStaticProps } = await loadJsx('pages/[slug].jsx', {
+    '@/lib/articleSource.server': await import('../src/lib/articleSource.server.js'),
     '@/lib/articleImages.server': await import('../src/lib/articleImages.server.js'),
     '@/components/mdx': { code: Code, pre: Pre },
     '@/data/slugMap': { slugMap: { example: { path: 'example.mdx' } } },
-    fs: { readFileSync: () => 'export const title = "Test article"\n\n' + body },
+    fs: { readFileSync: () => `export const title = "Test article"
+export const description = "An example"
+export const date = "2026-01-01"
+export const authors = ["Brandon Hopkins"]
+export const categories = ["Guides"]
+export const tags = ["Linux"]
+export const cover = "/cover.jpg"
+
+${body}` },
   })
   const { props } = await getStaticProps({ params: { slug: 'example' } })
   return renderToStaticMarkup(React.createElement(ArticlePage, props))

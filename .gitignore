@@ -30,3 +30,7 @@ yarn-error.log*
 
 # Lock files (using npm)
 /yarn.lock
+
+# Local Playwright output
+/test-results/
+/playwright-report/

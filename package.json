@@ -15,6 +15,8 @@
     "gen:rss": "node scripts/generate-rss.mjs",
     "refresh:stars": "node scripts/refresh-github-stars.mjs",
     "start": "next start",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test",
     "lint": "eslint src/"
   },
   "browserslist": {
@@ -40,6 +42,7 @@
     "@fortawesome/react-fontawesome": "^3.2.0",
     "@headlessui/react": "^1.7.13",
     "@mdx-js/loader": "^2.1.5",
+    "@mdx-js/mdx": "^3.2.0",
     "@mdx-js/react": "^2.1.5",
     "@next/mdx": "^15.5.12",
     "@sindresorhus/slugify": "^2.1.1",
@@ -79,6 +82,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.4",
+    "@playwright/test": "^1.65.1",
     "@types/dompurify": "^3.0.5",
     "eslint": "^9.39.3",
     "eslint-config-next": "^15.5.12",

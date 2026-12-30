@@ -1,4 +1,4 @@
-import { execSync } from 'child_process'
+import { execFileSync } from 'child_process'
 
 /**
  * Get the last modified date for a file from git history
@@ -7,7 +7,7 @@ import { execSync } from 'child_process'
  */
 export function getGitLastModified(filePath) {
   try {
-    const date = execSync(`git log -1 --format=%cI -- "${filePath}"`, {
+    const date = execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'ignore']
     }).trim()
@@ -26,7 +26,7 @@ export function getGitLastModified(filePath) {
  */
 export function getGitCreatedDate(filePath) {
   try {
-    const date = execSync(`git log --format=%cI --follow --diff-filter=A -- "${filePath}"`, {
+    const date = execFileSync('git', ['log', '--format=%cI', '--follow', '--diff-filter=A', '--', filePath], {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'ignore']
     }).trim()
