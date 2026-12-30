@@ -1,0 +1,133 @@
+export const title = "AdGuard Home on Proxmox: Network-Wide Ad Blocking in an LXC"
+export const description = "Set up AdGuard Home in a Proxmox container, test DNS filtering on one computer, then have your router hand out the same DNS server to the rest of your network."
+export const date = "2026-12-30"
+export const authors = ["Brandon Hopkins"]
+export const categories = ["Guides"]
+export const tags = ["Proxmox", "Self-Host", "Homelab"]
+export const cover = "/docs-static/img/2026/12/adguard-home-proxmox-setup/cover.jpg"
+
+import {YouTube} from "@/components/YouTube"
+
+I had my browser's ad blocker paused when I recorded this video. A bunch of the ads still didn't load. I'd set up [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) the day before, and it had already blocked 2,809 of the 34,495 DNS queries on my network.
+
+<YouTube videoId="YqaDnnREqI8" title="TechHut's AdGuard Home on Proxmox walkthrough" />
+
+The nice thing about doing this with DNS is that it works on my TV, too. When the TV asks AdGuard Home for the IP address of an ad server, AdGuard Home checks the domain against its blocklists. If there's a match, the lookup gets blocked. I don't have to install a thing on the TV.
+
+I'd still keep the browser extension. DNS [can't separate ads from the video](https://github.com/AdguardTeam/AdGuardHome#comparison-limitations) when both come from the same domain, as they often do on YouTube.
+
+I'm going to set this up in an unprivileged Linux container (LXC) on Proxmox VE. We'll try it on one computer before changing anything for everyone else in the house.
+
+## Create the AdGuard Home container
+
+In the video I used tteck's helper scripts. The [Community Scripts project](https://github.com/community-scripts/ProxmoxVE) maintains them now. Open the [AdGuard Home page](https://community-scripts.org/scripts/adguard) and click **Install** for the current command.
+
+The helper runs as root on your Proxmox host. Read through the [container script](https://github.com/community-scripts/ProxmoxVE/blob/main/ct/adguard.sh) and [installer](https://github.com/community-scripts/ProxmoxVE/blob/main/install/adguard-install.sh) first. If you already have a spare Debian LXC with a fixed IP, you can run [AdGuard's official installer](https://github.com/AdguardTeam/AdGuardHome#automated-install-linux-and-mac) inside it and [skip to the wizard](#set-up-adguard-home).
+
+In the Proxmox web interface, select the node you want to use, open **Shell**, and run the helper command there.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/adguard.sh)"
+```
+
+Choose **Debian 13**. The defaults give you one CPU core, 512 MB of RAM and a 2 GB disk. I gave mine 4 GB of disk space, but the setting I'd pay the most attention to is the IP address. If that changes, all your devices will keep asking the old address for DNS.
+
+- **Default Install** uses DHCP. Once the container starts, find it in your router's DHCP leases and reserve its address.
+- **Advanced Install** lets you pick a static IPv4 address. Choose a free address on your LAN outside the DHCP pool, include the subnet prefix and enter your router's LAN address as the gateway. Pick the bridge connected to that LAN.
+
+When the script finishes, it'll print the setup URL. I'm using `10.0.0.219` throughout this guide, the address of my main instance in the video. Substitute your container's address.
+
+Select the new container in Proxmox and make sure **Options → Start at boot** is set to **Yes** so DNS comes back when you reboot the host.
+
+<Warning>
+Keep the [setup wizard, dashboard and DNS server](https://adguard-dns.io/kb/adguard-home/running-securely/) on your trusted LAN. Don't forward ports `3000`, `80` or `53` to this container. If you use IPv6, check that your firewall blocks unsolicited connections from the internet there, too.
+</Warning>
+
+## Set up AdGuard Home
+
+Open `http://10.0.0.219:3000` from a computer on your LAN. AdGuard [redesigned the interface in version 1.0](https://github.com/AdguardTeam/AdGuardHome/releases/tag/v1.0.0), so the steps are in a different order from my 2024 video.
+
+1. Click **Run wizard** and choose an admin username and a strong password.
+2. For the web interface, select the container's LAN address and use port `80`.
+3. For the DNS server, select the LAN address and keep port `53`. If you're filtering traffic between networks, allow your clients to reach it over both UDP and TCP.
+4. Finish the wizard and click **Open dashboard**. Sign in and bookmark `http://10.0.0.219/`. The `:3000` was just for setup.
+
+When AdGuard Home needs to look up a domain, it asks another DNS server called an upstream resolver. In the video I switched mine from Quad9 to Cloudflare. Fresh installs of AdGuard Home 1.x already use Cloudflare over DNS-over-HTTPS. Upgrading preserves your existing settings.
+
+To check yours, go to **Settings → DNS → Upstream DNS servers → Server addresses**. If you change providers, click **Save**, then **Test upstreams**.
+
+## Check that filtering works
+
+In the video I loaded CNN, saw a bunch of empty ad slots, then looked at my new dashboard. Zero blocked requests. The blocked lookups were in the query log on my *other* AdGuard Home server. Here's a much easier way to check which server is doing the work.
+
+From a computer on the same network, ask the new container directly for the address of `example.org`. You can do this before changing any DNS settings.
+
+```bash
+nslookup -type=A example.org 10.0.0.219
+```
+
+You should get an address back. Open **Query log** on the new instance and look for `example.org` and your computer's IP. If the request times out, double-check the container address, the DNS listen interface and your firewall before you go any further.
+
+Now open **Filters → Custom rules**. For this test, [the domain name alone](https://adguard-dns.io/kb/general/dns-filtering-syntax/#basic-examples) is enough. Add it on its own line and click **Save**.
+
+```text
+example.org
+```
+
+<a href="/docs-static/img/2026/12/adguard-home-proxmox-setup/custom-rules.png" title="Open Custom rules at full size">
+  <img src="/docs-static/img/2026/12/adguard-home-proxmox-setup/custom-rules.png"
+    alt="AdGuard Home with the temporary example.org rule in Custom rules"
+    width="1730" height="1250" loading="lazy" className="w-full h-auto rounded-lg" />
+</a>
+
+Run the same command again. Refresh **Query log** and look for **Blocked** with **Custom filtering rules** as the reason. The reply depends on your blocking mode, so check the log even if you get an address like `0.0.0.0`.
+
+**Remove just the test rule**, save and repeat the lookup. You should be back to **Processed**. Here's what all three requests look like, newest first.
+
+<a href="/docs-static/img/2026/12/adguard-home-proxmox-setup/query-log-example.png" title="Open the query log at full size">
+  <picture>
+    <source media="(max-width: 560px)" srcSet="/docs-static/img/2026/12/adguard-home-proxmox-setup/query-log-mobile.png" width="1125" height="1383" />
+    <img src="/docs-static/img/2026/12/adguard-home-proxmox-setup/query-log-example.png"
+      alt="Three example.org lookups from one client. The custom rule blocked the middle request and the other two went through."
+      width="1920" height="630" loading="lazy" className="w-full h-auto rounded-lg" />
+  </picture>
+</a>
+
+On this fresh install, the dashboard shows three DNS queries and one block. If other devices are already using your server, their requests count toward those totals too.
+
+<a href="/docs-static/img/2026/12/adguard-home-proxmox-setup/test-dashboard.png" title="Open the dashboard at full size">
+  <img src="/docs-static/img/2026/12/adguard-home-proxmox-setup/test-dashboard.png"
+    alt="AdGuard Home dashboard with protection on and one of three DNS queries blocked"
+    width="1400" height="1195" loading="lazy" className="w-full h-auto rounded-lg" />
+</a>
+
+## Set the DNS server on your router
+
+Open your router's **LAN** or **DHCP** settings and find the DNS servers it gives out to clients. Make a note of the current settings so you can put them back. Changing the router's WAN DNS alone can leave the router showing up as your only client in AdGuard Home.
+
+On my TP-Link Omada controller, I went to **Settings → Wired Networks → LAN**, edited my network, switched **DNS Server** from **Auto** to **Manual** and entered `10.0.0.219`. I left DHCP enabled on the router.
+
+<a href="/docs-static/img/2026/12/adguard-home-proxmox-setup/omada-lan-dns-server.png" title="Open the full Omada LAN settings">
+  <picture>
+    <source media="(max-width: 560px)" srcSet="/docs-static/img/2026/12/adguard-home-proxmox-setup/omada-dns-mobile.png" width="1140" height="245" />
+    <img src="/docs-static/img/2026/12/adguard-home-proxmox-setup/omada-dns.png"
+      alt="Omada controller demo with manual DNS set to 10.0.0.219. Open the full LAN settings to see both DNS fields."
+      width="1660" height="245" loading="lazy" className="w-full h-auto rounded-lg" />
+  </picture>
+</a>
+
+Leave the second DNS field blank if your router allows it. Devices can use either server, so putting a public resolver there gives them a way around your filters. If you need DNS during Proxmox maintenance, run a second filtering resolver on another machine.
+
+Save the change and renew the DHCP lease on one computer. Reconnecting to Wi-Fi will often do it. This time, [run the lookup](https://adguard-dns.io/kb/adguard-home/faq/) **without** specifying a server.
+
+```bash
+nslookup -type=A example.org
+```
+
+Check for a fresh entry in **Query log**. The first command told your computer exactly where to send the request. This one uses the computer's DNS settings. Other devices will pick up the change as their leases renew.
+
+If a device still isn't showing up, check for a manually configured DNS server or a separate DNS server advertised over IPv6. If the command works but your browser's requests are missing, check whether the browser uses its own secure DNS provider.
+
+If devices lose DNS, restore the previous DHCP settings on your router and renew their leases. You can still reach the AdGuard Home dashboard by IP while you troubleshoot.
+
+Once everything's working, I'd keep **Query log** handy. If an app on the TV suddenly quits working, open it again and look at the blocked requests from that device. That's a whole lot easier than turning off filtering for the entire house.
