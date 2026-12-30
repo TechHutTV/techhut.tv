@@ -118,7 +118,7 @@ import { RecentContent } from '@/components/RecentContent'
 
 ### AllContent
 
-Displays all articles with filtering and pagination.
+Displays all matching articles as links. Category links and shortcuts to each group of eight articles work with JavaScript disabled.
 
 ```jsx
 import { AllContent } from '@/components/AllContent'

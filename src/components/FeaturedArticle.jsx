@@ -2,15 +2,12 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import clsx from 'clsx'
 
 import { articles } from '@/data/articles'
 import { formatDate, sortByDate } from '@/lib/dates'
 
 export function FeaturedArticle({ article: articleProp, slug }) {
-  const router = useRouter()
-
   const article =
     articleProp ?? (slug ? articles.find((a) => a.href === slug) : null) ?? sortByDate([...articles], 'date', 'desc')[0]
 
@@ -26,10 +23,9 @@ export function FeaturedArticle({ article: articleProp, slug }) {
           'bg-zinc-50 dark:bg-dark-lighter',
           'transition-shadow hover:shadow-lg hover:shadow-zinc-900/10 dark:hover:shadow-none',
         )}
-        onClick={() => router.push(article.href)}
       >
         {/* Accessible overlay link */}
-        <Link href={article.href} className="absolute inset-0 z-10 rounded-md border border-zinc-300 group-hover:border-zinc-400 dark:border-line-strong dark:group-hover:border-zinc-600">
+        <Link href={article.href} className="absolute inset-0 z-10 rounded-md focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-700 dark:focus-visible:ring-primary-400 border border-zinc-300 group-hover:border-zinc-400 dark:border-line-strong dark:group-hover:border-zinc-600">
           <span className="sr-only">Read {article.title}</span>
         </Link>
 
