@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/publicPath'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -70,7 +71,7 @@ function useTableOfContents(tableOfContents) {
 
 export function Layout({ children, title, date, dateModified, tableOfContents, authors: authorNames, coverImage, imagePosition, editUrl, isContentPage, tags, wide = false, hideTitle = false }) {
   let router = useRouter()
-  const relatedArticles = isContentPage ? getRelatedArticles(tags, router.asPath, 4) : []
+  const relatedArticles = isContentPage ? getRelatedArticles(tags, publicPath(router.asPath), 4) : []
 
   // Build edit URL: use provided editUrl for content pages, or construct from pathname for pages
   const githubEditUrl = editUrl || `https://github.com/TechHutTV/techhut.tv/tree/main/src/pages${router.pathname === '/' ? '/index' : router.pathname}.mdx`

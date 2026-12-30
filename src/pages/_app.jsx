@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/publicPath'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { AnalyticsPreferencesProvider } from '@/components/AnalyticsPreferences'
@@ -33,7 +34,8 @@ Router.events.on('hashChangeStart', onRouteChange)
 
 export default function App({ Component, pageProps }) {
   let router = useRouter()
-    let tableOfContents = collectHeadings(pageProps.sections)
+  const path = publicPath(router.asPath)
+  const tableOfContents = collectHeadings(pageProps.sections)
 
   // Get cover from pageProps (extracted by recmaNextjsStaticProps)
   const cover = pageProps.cover
@@ -61,7 +63,7 @@ export default function App({ Component, pageProps }) {
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://techhut.tv${router.asPath}`} />
+        <meta property="og:url" content={`https://techhut.tv${path}`} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={description} />
         {cover && <meta property="og:image" content={`https://techhut.tv${cover}`} />}
@@ -69,14 +71,14 @@ export default function App({ Component, pageProps }) {
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content={`https://techhut.tv${router.asPath}`} />
+        <meta name="twitter:url" content={`https://techhut.tv${path}`} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={description} />
         {cover && <meta name="twitter:image" content={`https://techhut.tv${cover}`} />}
         <meta name="twitter:creator" content="@techhutofficial" />
 
         {/* Canonical URL */}
-        <link rel="canonical" href={`https://techhut.tv${router.asPath}`} />
+        <link rel="canonical" href={`https://techhut.tv${path}`} />
 
         {/* RSS Feed */}
         <link rel="alternate" type="application/rss+xml" title="TechHut RSS Feed" href="https://techhut.tv/rss" />
@@ -91,7 +93,7 @@ export default function App({ Component, pageProps }) {
       <AnnouncementBannerProvider>
           <MDXProvider components={mdxComponents}>
               <Layout
-                key={router.asPath.split(/[?#]/)[0]}
+                key={path}
                 title={pageProps.title?.toString()}
                 tableOfContents={tableOfContents}
                 coverImage={cover}
