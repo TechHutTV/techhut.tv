@@ -8,8 +8,11 @@ import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import GithubSlugger from 'github-slugger'
 
-export default function ArticlePage({ source, ...pageProps }) {
-  return <MDXRemote {...source} components={mdxComponents} />
+// Article fences contain plain text. Only page MDX goes through Shiki.
+const articleComponents = { ...mdxComponents, code: 'code' }
+
+export default function ArticlePage({ source }) {
+  return <MDXRemote {...source} components={articleComponents} />
 }
 
 // Parse exports from MDX content (same logic as generate-articles.js)
@@ -30,15 +33,6 @@ function parseExport(content, name) {
   }
 
   return null
-}
-
-// Remove export statements and import statements from MDX content
-function extractMdxContent(content) {
-  // Remove export const statements
-  let cleaned = content.replace(/^export\s+const\s+\w+\s*=\s*(?:"[^"]*"|'[^']*'|\[[^\]]*\])\s*$/gm, '')
-  // Remove import statements
-  cleaned = cleaned.replace(/^import\s+.*$/gm, '')
-  return cleaned.trim()
 }
 
 // Strip markdown formatting to get plain text (matches what rehype-slug sees)
@@ -125,14 +119,10 @@ export async function getStaticProps({ params }) {
   const cover = parseExport(rawContent, 'cover')
   const imagePosition = parseExport(rawContent, 'imagePosition')
 
-  // Extract just the MDX content (without exports/imports)
-  const mdxContent = extractMdxContent(rawContent)
+  const sections = extractSections(rawContent)
 
-  // Extract sections for table of contents
-  const sections = extractSections(mdxContent)
-
-  // Serialize the MDX content with rehype-slug to add IDs to headings
-  const source = await serialize(mdxContent, {
+  // Let MDX remove top-level imports and exports so examples inside fences survive.
+  const source = await serialize(rawContent, {
     mdxOptions: {
       remarkPlugins: [remarkGfm],
       rehypePlugins: [rehypeSlug],
