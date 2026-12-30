@@ -1,0 +1,48 @@
+{
+  "summary": "RomM is a self-hosted ROM manager that lets you browse your game library and play supported titles from a web browser.",
+  "overview": "RomM scans folders for each system and looks up box art and game details through providers such as Hasheous and ScreenScraper. For systems supported by the browser player, you can start a game on one computer and pick up the same save on another. Each user has separate saves. Other apps, including Halcyon Video, can read the catalog through RomM's API.",
+  "kind": "Self-hosted",
+  "platforms": [
+    "Docker",
+    "Web browser"
+  ],
+  "license": {
+    "name": "AGPL-3.0",
+    "type": "Open source",
+    "url": "https://github.com/rommapp/romm/blob/master/LICENSE"
+  },
+  "links": [
+    {
+      "label": "Official site",
+      "url": "https://romm.app/"
+    },
+    {
+      "label": "Documentation",
+      "url": "https://docs.romm.app/latest/"
+    },
+    {
+      "label": "Live demo",
+      "url": "https://demo.romm.app/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/rommapp/romm"
+    }
+  ],
+  "features": [
+    "Game libraries by platform",
+    "Box art and metadata matching",
+    "In-browser emulation",
+    "Per-user saves and save states"
+  ],
+  "sources": [
+    "https://romm.app/",
+    "https://github.com/rommapp/romm/blob/master/LICENSE",
+    "https://docs.romm.app/latest/install/unraid/",
+    "https://docs.romm.app/latest/getting-started/metadata-providers/",
+    "https://docs.romm.app/latest/using/in-browser-play/emulatorjs/",
+    "https://docs.romm.app/latest/using/saves-and-states/",
+    "https://docs.romm.app/latest/developers/client-api-tokens/",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts"
+  ]
+}

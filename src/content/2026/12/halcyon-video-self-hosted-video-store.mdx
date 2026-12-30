@@ -1,0 +1,180 @@
+export const title = "Turn your Jellyfin library into a '90s video store with Halcyon Video"
+export const description = "Run Halcyon Video on Unraid or Docker, put your Jellyfin movies on VHS shelves and add a video game department where you can rent and play games from RomM."
+export const date = "2026-12-30T13:00:00-08:00"
+export const authors = ["Brandon Hopkins"]
+export const categories = ["Guides"]
+export const tags = ["Jellyfin", "Self-Host", "Docker", "Homelab", "Unraid", "Gaming"]
+export const cover = "/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/cover.jpg"
+
+I have a solution for those of you who spend 45 minutes scrolling through Jellyfin trying to figure out what to watch. Now you can spend that same 45 minutes walking around a video store.
+
+[Halcyon Video](https://github.com/halcyon-video/halcyon-video) takes the movies and TV shows on your media server and puts them on the shelves of a 3D video rental store. Pick up a VHS tape, flip it over to read the back and take it up to the counter. The clerk will even put it in a little plastic bag for you.
+
+![Movie cases on the shelves in front of the New Releases wall in Halcyon Video](/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/movie-aisle.jpg)
+
+Now, if we're going to recreate a trip to Blockbuster, I'm going straight to the video games. So we'll also hook up [RomM](/romm-retro-gaming-server) and rent a Game Boy Advance game we can play right in the browser.
+
+## Take a look around
+
+Open the [public store](https://halcyon-video.github.io/halcyon-video/) on your computer real quick. Click a shelf to go over to it, click a case to pick it up and click the front to turn it around. Hit `Esc` to back out. If you want to walk around, hit `F` and use `WASD` and your mouse. Press `F` again to go back to browsing the shelves.
+
+Those streaming titles will send you over to the service that carries the movie. I want to hit Play and watch the copy I already have on my server. For that you can use Jellyfin, Plex or Emby.
+
+You can [run Halcyon locally](https://github.com/halcyon-video/halcyon-video#local-launchers) on Windows, macOS or Linux. I'd do that on a dedicated home theater PC if I wanted to open local files in mpv. For a house full of devices, I'd put one Docker container on Unraid and open it from whatever computer I'm using.
+
+Your browser draws the store. Jellyfin still handles the movies and any transcoding, so you can leave your media shares and GPU settings alone. If you followed [part two of my home server series](/ultimate-home-server-part-2-jellyfin), you can even leave Jellyfin on the Proxmox VM and run Halcyon on another machine.
+
+## Install Halcyon on Unraid
+
+The [published Docker image](https://github.com/halcyon-video/halcyon-video/pkgs/container/halcyon-video) for [version 0.34.1](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.34.1) works for the movie shelves. If you already have RomM 5.5.2 and want the games too, [build the image below](#build-halcyon-for-romm-552) first and use that tag for the repository. If you're using Compose, [skip down to the YAML](#install-with-docker-compose).
+
+In Unraid, go to **Docker → Add Container**. Start with a blank template. Use **Advanced View** if you don't see the WebUI field.
+
+| Field | Value |
+| --- | --- |
+| Name | `halcyon-video` |
+| Repository | `ghcr.io/halcyon-video/halcyon-video:0.34.1` |
+| Network Type | `Bridge` |
+| Privileged | Off |
+| WebUI | `http://[IP]:[PORT:1420]` |
+
+Click **Add another Path, Port, Variable, Label or Device**, choose **Port** and give it a name like `Web`. Set both the container and host ports to `1420`, choose TCP and add it.
+
+You can also add a **Variable** with `HALCYON_JELLYFIN_URL` as the key and the address you use to open Jellyfin as the value. For example, `http://192.168.1.100:8096`. It just fills in the address for you. Everybody still signs in with their own account.
+
+Click **Apply**, wait for the download to finish and turn on **Autostart** in the Docker tab. Click the container icon and open **WebUI**. You're ready to [stock the store](#put-your-jellyfin-movies-on-the-shelves).
+
+## Install with Docker Compose
+
+On a Linux server with [Docker Compose](/7-docker-basics-for-beginners), make a directory for Halcyon and open a new Compose file.
+
+```bash
+mkdir -p ~/halcyon
+cd ~/halcyon
+nano compose.yaml
+```
+
+Change the Jellyfin address to yours. If you're using Plex or Emby, go ahead and leave out the `environment` section for now.
+
+```yaml
+services:
+  halcyon:
+    image: ghcr.io/halcyon-video/halcyon-video:0.34.1
+    restart: unless-stopped
+    init: true
+    ports:
+      - "1420:1420"
+    environment:
+      HALCYON_JELLYFIN_URL: http://192.168.1.100:8096
+```
+
+Save the file and start it up.
+
+```bash
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+```
+
+Open `http://192.168.1.100:1420` using the IP of the machine running Halcyon. If the IP works but the name of your NAS doesn't, add `HALCYON_ALLOWED_HOSTS` to the environment with the hostname you typed, like `tower.local`. Leave off the protocol and port. Run `docker compose up -d` again after making changes.
+
+The project's [example Compose file](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/docker-compose.yml) builds from source and uses host networking for Remote Play. For regular browser playback, publishing that one port takes care of it.
+
+## Put your Jellyfin movies on the shelves
+
+First open Jellyfin in another tab on the computer you're going to use. Whatever address works there is the one you want in Halcyon. If you type `localhost` on your laptop, you're asking the laptop where Jellyfin is. A Docker container name like `jellyfin` probably won't do you much good there either.
+
+I like using my regular Jellyfin account so I can pick up the movie later in Jellyfin. If this is going on a shared TV and you want a separate watch history, open **Dashboard → Users** in Jellyfin and add a user with a password. Uncheck access to all libraries, select just the ones you want on the TV and save. You can [change that user's access](https://jellyfin.org/docs/general/server/users/adding-managing-users/) later as you add libraries.
+
+Back in Halcyon, look for **New Store Setup** on the computer at the counter.
+
+1. Set **Distributor** to **Jellyfin**. Check the address, including the port, and select **Connect**.
+2. Pick your user or enter your Jellyfin username and password. Sign in.
+3. Select the libraries to put on the shelves. I'd start with Movies. You can add TV shows later under **Catalog → Store Libraries**.
+4. Continue through the streaming choices and select **Open the store**. You can leave the streaming services unchecked.
+
+If you're using Plex, select it under Distributor and enter the code at [plex.tv/link](https://plex.tv/link). Pick your server and libraries. Emby uses your server address and the account on that server.
+
+Hit `/` and look up a movie you know you have. Pick up the case, play a few minutes and stop. Go back over to Jellyfin and check the progress on that same movie. If the title's missing entirely, check which libraries the account can see in Jellyfin before changing anything in Docker.
+
+<Note>
+Keep the example HTTP setup on a trusted home network. If you're using [HTTPS for your homelab](/ultimate-home-server-part-4-ssl-certificates), use the HTTPS address for Jellyfin too, including any path like `/jellyfin`. Your browser can block a secure page from loading media over HTTP.
+</Note>
+
+## Give the place a little personality
+
+Press `P` to open the system menu and go into Settings. Under **Store Brand**, change **Store name**. I'd go with TechHut Video. Check the sign out front, then take a look at the rental cases and the bag the next time you check out.
+
+Under **Store Look**, cycle through **Store Theme** to change the era. Open **Movie Cases → Media Format** and switch from DVD to VHS.
+
+Now go to **Catalog → New Releases**. I think this is one of the more useful settings in here. If you added a movie from 1985 to Jellyfin yesterday, **Date added** puts it on the new releases wall. Switch to **Release date** if you'd rather see what just came out.
+
+For the whole rental experience go to **Browsing & Rentals**, leave **Quick playback** off and turn on **Carry & checkout**. Grab a tape, back out to the store view and select **Checkout**. Confirm your pick at the register and take the bag home to watch it.
+
+![The clerk bagging a rental at the checkout counter next to a Please Rewind sign](/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/checkout.jpg)
+
+I'd leave **Rental mode (real lockout)** off. I like the idea of walking up to the counter. Having to return a movie before I can rent another one is a part of this whole experience I'm fine leaving in the '90s.
+
+## Add your RomM games
+
+If you're starting with a folder full of ROMs, [set up RomM](/romm-retro-gaming-server) and [try playing a game first](/romm-retro-gaming-server#play-on-one-computer-and-pick-up-on-another). We'll use the same Game Boy Advance game, Anguna, from that setup. Leave RomM open and signed in.
+
+Already have an [EmulationStation library](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.30.0)? You can skip the rest of the RomM setup. In **Settings → Video Games**, select **Choose EmulationStation folder**. Pick the folder on your computer containing the `gamelist.xml` files, scraped artwork and ROMs. Supported games open inside Halcyon that way.
+
+### Build Halcyon for RomM 5.5.2
+
+There's a little issue here, even with our one game. [Halcyon 0.34.1 asks for 2,000 games](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts#L387-L420) at a time. [RomM 5.5.2 caps that at 1,000](https://github.com/rommapp/romm/blob/5.5.2/backend/endpoints/responses/base.py#L31-L39). RomM checks the number you're asking for before it looks at how many games you have. The request comes back with HTTP 422 and the shelves are empty.
+
+For these two versions, open the Unraid terminal or a shell on your Docker host and run the whole block. This makes a local copy of the Halcyon image with one change to the number of games it requests per page. You can leave your RomM server alone.
+
+```bash
+docker build -t halcyon-video:0.34.1-romm - <<'DOCKERFILE'
+FROM ghcr.io/halcyon-video/halcyon-video:0.34.1
+RUN grep -q '^const FULL_LIBRARY_PAGE = 2000;' src/romm.ts \
+ && sed -i 's/^const FULL_LIBRARY_PAGE = 2000;/const FULL_LIBRARY_PAGE = 1000;/' src/romm.ts \
+ && npm run build
+DOCKERFILE
+```
+
+Use `halcyon-video:0.34.1-romm` in the [Unraid **Repository** field](#install-halcyon-on-unraid) or on the [`image:` line in Compose](#install-with-docker-compose). If you already have the movie shelves working, you can change the image when you add the two variables below.
+
+That tag only exists on the machine where you built it. If you delete the local image, run the build again. For newer releases, check [Halcyon's release notes](https://github.com/halcyon-video/halcyon-video/releases) before carrying this change over.
+
+### Connect the game library
+
+For a private store at home, you can set up one shared game catalog. Anybody who can open that store can browse the games the catalog account can see, so pick an account with that in mind. You still sign into RomM separately to play and get your own saves.
+
+In RomM, open **Client API Tokens** in Settings (`/client-api-tokens`) and name a [new token](https://docs.romm.app/latest/developers/client-api-tokens/) `Halcyon`. Check the permissions before you create it. RomM 5.5.2 starts with [all your permissions selected](https://github.com/rommapp/romm/blob/5.5.2/frontend/src/components/Settings/CreateClientTokenDialog.vue#L184-L189). Leave just `platforms.read` and `roms.read` checked. Create the token and choose **Copy token**.
+
+In Unraid, edit the Halcyon container. Add `HALCYON_ROMM_URL` as a variable with the address you used to open RomM, for example `http://192.168.1.100:8080`. Add a second variable, `HALCYON_ROMM_APIKEY`, with the token as its value. Apply the changes.
+
+If you're using Compose instead, save the token as the value of `ROMM_API_TOKEN` in a private `.env` file next to Halcyon's `compose.yaml`. Add these two lines under `environment` alongside `HALCYON_JELLYFIN_URL`. If you left out `environment:` earlier, add it back first. Run `docker compose up -d` to apply the changes.
+
+```yaml
+      HALCYON_ROMM_URL: http://192.168.1.100:8080
+      HALCYON_ROMM_APIKEY: ${ROMM_API_TOKEN:?Set ROMM_API_TOKEN}
+```
+
+Use the `HALCYON_` variables so [the key stays on the server](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/operator-defaults.ts). Keep the token out of screenshots and don't share the Unraid template or the `.env` file.
+
+Reload Halcyon and open **Settings → Video Games**. Turn on **Enable video game section**, then go into **Platforms** and turn on **Game Boy Advance**. That last one is [off by default](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/settings.ts). Apply your changes and go find the game section.
+
+![The video game department in Halcyon Video with separate console shelves across from the movies](/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/games.jpg)
+
+Rent Anguna and watch for a new tab. [Halcyon opens RomM's EmulatorJS player](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts#L591-L648) there. If you can see the box but nothing happens, check whether the browser blocked the new tab. If the tab opens but can't reach RomM, check that you used an address your computer can open.
+
+Have a ton of games and only see a handful? The games department shares the floor with your movies. Turn on **Video games only** and each system gets its own aisles. You can switch it right back when you're done.
+
+## Using it on the TV
+
+I'd try a computer plugged into the TV with a gamepad first. Use the D-pad to browse, A to select, B to go back and Y to search. Hit Start for the menu. If the computer struggles with the 3D store, try **Performance → Render Mode → 2.5D Shelf** before you start passing a GPU through to anything.
+
+There's also a [launcher for Android TV and Fire TV](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1/android-tv). It uses Remote Play, where another machine renders the store and streams it to the TV. That takes extra setup. Private sessions rendered inside the container need GPU access and the project recommends host networking for WebRTC.
+
+<Warning>
+Halcyon's [Remote Play controls](https://github.com/halcyon-video/halcyon-video#hosting-security) have no login. Leave `HALCYON_TRUSTED_NETWORK_CONTROLS` unset for the browser setup above. Only enable it for Remote Play on a trusted private network, and keep those controls off the public internet.
+</Warning>
+
+For a show I'm already halfway through, I'm opening Jellyfin and hitting Next Episode. For movie night I'd put the controller on the coffee table and let somebody else walk around the store and pick something out. I'm curious how many of you would end up in the games aisle instead.
+
+*Store images from the [Halcyon Video project](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1/docs), including the [storefront](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1/docs/releases/v0.31.0) and [checkout](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1/docs/releases/v0.34.0).*
