@@ -1,0 +1,247 @@
+export const title = "Move OpenCloud to Pocket ID and keep your existing account"
+export const description = "Sign in to OpenCloud with a passkey by replacing its built-in login with Pocket ID, without ending up in a new, empty account."
+export const date = "2026-12-29"
+export const authors = ["Brandon Hopkins"]
+export const categories = ["Guides"]
+export const tags = ["Pocket ID", "Docker", "Self-Host", "Homelab"]
+export const cover = "/docs-static/img/2026/12/opencloud-pocket-id-passkey-login/cover.jpg"
+
+I already [sign in to Immich with Pocket ID](/pocket-id-v3-immich), so I wanted to use the same passkey for OpenCloud. I had files in there already, so it needed to open the account I was using.
+
+That part is easy to get wrong. OpenCloud's Compose repo ships an `idm/external-idp.yml` file for outside login providers, and it's not the one you want on an existing install. We're going to use a small override file instead and match your accounts by username.
+
+I did this on OpenCloud 9.1.1 with Pocket ID 3.5.0. I signed in with my passkey and landed in the same account with my files. The override below is a trimmed version of mine, checked against the OpenCloud 9.3.0 source and current Compose files. I haven't run this exact version on 9.3.0, so make the backup and keep the [way back](#going-back-to-the-built-in-login) handy.
+
+## Why not the included external login file?
+
+OpenCloud uses one OpenID Connect (OIDC) issuer at a time. Pocket ID replaces the built-in login page, so you won't have both to pick from.
+
+[OpenCloud's guide](https://docs.opencloud.eu/docs/admin/configuration/authentication-and-user-management/external-idp) shows usernames being matched with `preferred_username`, then tells Compose users to add [`idm/external-idp.yml`](https://github.com/opencloud-eu/opencloud-compose/blob/main/idm/external-idp.yml). That file does something different:
+
+- It turns off OpenCloud's built-in user directory as well as its login service.
+- It starts a separate LDAP server for users.
+- It matches people by `sub`, which is Pocket ID's internal user ID.
+
+Your existing OpenCloud account isn't in that new directory, and its username isn't your Pocket ID user ID. You'd get a new account while your files stay with the old one.
+
+We'll turn off just the login service, `idp`. The built-in directory, `idm`, stays right where it is.
+
+## Before you start
+
+You need a working OpenCloud install and Pocket ID v3, both on HTTPS domains. If you're missing either one, I've got an [OpenCloud setup guide](/self-host-opencloud-docker-compose) and a [Pocket ID v3 guide](/pocket-id-v3-immich).
+
+I'm using `https://opencloud.example.com` and `https://id.example.com`. Swap in your own domains everywhere. Your browser, phone and OpenCloud server all need to reach Pocket ID. Pick a Pocket ID address you plan to keep, since your passkeys are tied to it.
+
+### Match the usernames
+
+Compare your username in OpenCloud with the one in Pocket ID. They need to match exactly. If you followed my setup guide and never made another user, your OpenCloud username is `admin`.
+
+You can change your Pocket ID username under Administration, then Users. Check your other apps first, since some of them may match on that username too. Do this for everyone who already uses OpenCloud.
+
+<Warning>
+Your username now decides which files you can open. In Pocket ID's configuration, turn off **Self-service account editing** so someone with OpenCloud access can't rename themselves to match another user.
+</Warning>
+
+### Make a backup
+
+If you used the folders from my setup guide, run this from `opencloud-compose`. Change the backup path to a drive with enough room.
+
+```bash
+backup=/mnt/backup/opencloud-before-pocket-id
+sudo mkdir -p "$backup/compose"
+sudo chmod 700 "$backup"
+sudo cp -a .env config/opencloud/csp.yaml "$backup/compose/"
+docker compose stop opencloud
+sudo rsync -aAX /srv/opencloud/ "$backup/opencloud/"
+docker compose start opencloud
+```
+
+Check that the `rsync` finished without errors. If you use Docker volumes, follow [OpenCloud's backup instructions](https://docs.opencloud.eu/docs/admin/maintenance/backup) instead. Your `.env` has passwords in it, so keep that backup private.
+
+## Set up Pocket ID
+
+### Create the groups
+
+In Pocket ID, go to Administration, then Configuration, open Features and turn on Custom claims. Create the groups you need, then add an `opencloud_role` custom claim to each one.
+
+| Group | `opencloud_role` value |
+|---|---|
+| `opencloud_admins` | `opencloudAdmin` |
+| `opencloud_spaceadmins` | `opencloudSpaceAdmin` |
+| `opencloud_users` | `opencloudUser` |
+| `opencloud_guests` | `opencloudGuest` |
+
+Add yourself to `opencloud_admins` if you're currently an admin. OpenCloud updates your role from this claim, so the wrong group can take away your admin access. Someone with no group can sign in to Pocket ID and still get turned away by OpenCloud.
+
+### Add four clients
+
+OpenCloud's web, desktop, Android and iOS apps each need their own client. Pick **Public** for all four, then use Set a custom client ID to enter these IDs exactly.
+
+| App | Client ID | Callback URLs |
+|---|---|---|
+| Web | `web` | `https://opencloud.example.com/`<br />`https://opencloud.example.com/oidc-callback.html`<br />`https://opencloud.example.com/oidc-silent-redirect.html` |
+| Desktop | `OpenCloudDesktop` | `http://127.0.0.1`<br />`http://localhost` |
+| Android | `OpenCloudAndroid` | `oc://android.opencloud.eu` |
+| iOS | `OpenCloudIOS` | `oc://ios.opencloud.eu` |
+
+Add the extra callbacks under Redirects after you create each client. Keep the slash at the end of that first web address. For the web client, also open Advanced and add `https://opencloud.example.com` as a Logout callback URL.
+
+The desktop app picks a random local port. Pocket ID 3.5.0 [allows any port on those two local addresses](https://github.com/pocket-id/pocket-id/blob/v3.5.0/backend/internal/utils/callback_url_util.go), so you don't need to add one.
+
+Now open Access on each client and allow your OpenCloud groups. New clients start out with nobody allowed in. These are your own apps, so you can also turn on [Skip consent screen](https://pocket-id.org/docs/guides/clients).
+
+### Check what OpenCloud will see
+
+Open Data preview on the `web` client and pick your user. Use the `openid profile email` scopes and look at the userinfo data:
+
+- `preferred_username` should be your existing OpenCloud username.
+- `opencloud_role` should be the role you want.
+
+Don't worry if the role is missing from the access token. OpenCloud also checks userinfo. If either value is wrong there, fix it before touching OpenCloud.
+
+## Point OpenCloud at Pocket ID
+
+First, see which services your current setup already excludes. Run this from `opencloud-compose`:
+
+```bash
+docker compose config | grep OC_EXCLUDE_RUN_SERVICES
+```
+
+The current `main` branch prints `thumbnails`, since previews run in their own container there. The `stable-9.1` branch prints nothing. Our file replaces that value, so we need to keep anything that's already in it.
+
+Create `idm/pocketid.yml`:
+
+```yaml
+services:
+  opencloud:
+    environment:
+      # Add idp to whatever the last command printed.
+      # If it printed nothing, use just: idp
+      OC_EXCLUDE_RUN_SERVICES: idp,thumbnails
+
+      # Pocket ID
+      IDP_DOMAIN: id.example.com
+      OC_OIDC_ISSUER: https://id.example.com
+      PROXY_OIDC_REWRITE_WELLKNOWN: "true"
+      PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
+      WEB_OPTION_ACCOUNT_EDIT_LINK_HREF: https://id.example.com/settings
+
+      # Match existing accounts by username
+      PROXY_USER_OIDC_CLAIM: preferred_username
+      PROXY_USER_CS3_CLAIM: username
+      PROXY_AUTOPROVISION_ACCOUNTS: "false"
+
+      # Get roles from the Pocket ID groups
+      PROXY_ROLE_ASSIGNMENT_DRIVER: oidc
+      PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM: opencloud_role
+      GRAPH_ASSIGN_DEFAULT_USER_ROLE: "false"
+```
+
+`IDP_DOMAIN` doesn't get an `https://`. The other addresses do.
+
+Leave `OC_OIDC_CLIENT_ID` out. It overrides the client ID for every app, and OpenCloud already defaults to the four IDs we just made.
+
+### Why automatic accounts are off
+
+I had `PROXY_AUTOPROVISION_ACCOUNTS` on for my own move, and Pocket ID's guide turns it on too. I'd leave it off here. With it off, a username that doesn't match gets [refused](https://github.com/opencloud-eu/opencloud/blob/v9.3.0/services/proxy/pkg/middleware/account_resolver.go) instead of getting a new, empty account.
+
+It also changes existing accounts. When it's on, OpenCloud updates your name and email from Pocket ID and [syncs your groups](https://github.com/opencloud-eu/opencloud/blob/v9.3.0/services/proxy/pkg/user/backend/cs3.go). That can remove you from OpenCloud groups that aren't in Pocket ID, along with anything shared through them.
+
+For someone new, create their OpenCloud user first with the same username as Pocket ID.
+
+### Allow the Pocket ID connection
+
+OpenCloud limits which sites the browser can talk to. Setting `IDP_DOMAIN` already allows `https://id.example.com/`. Pocket ID's guide also calls for a WebSocket entry, so add this last line to the existing `connect-src` list in `config/opencloud/csp.yaml`:
+
+```yaml
+  connect-src:
+    # Keep the entries already here
+    - 'wss://id.example.com'
+```
+
+Git tracks that file, so a future `git pull` may ask you to deal with your change first.
+
+### Start it up
+
+In `.env`, add `idm/pocketid.yml` to the end of your existing `COMPOSE_FILE` line. Mine would look like this if I followed my setup guide with a proxy on another machine:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:external-proxy/opencloud-exposed.yml:idm/pocketid.yml
+```
+
+Keep Tika, Euro Office and anything else you already have on that line. Then check the config and recreate OpenCloud:
+
+```bash
+docker compose config -q
+docker compose config | grep OC_EXCLUDE_RUN_SERVICES
+docker compose up -d --force-recreate opencloud
+docker compose logs -f opencloud
+```
+
+The second command should now include `idp` plus whatever was there before. You may see a warning that audience validation is off. That check is optional, and leaving it unset won't stop you from signing in.
+
+## Check your login
+
+Before opening the browser, make sure OpenCloud is sending apps to Pocket ID:
+
+```bash
+curl -fsS https://opencloud.example.com/.well-known/openid-configuration
+curl -fsS "https://opencloud.example.com/.well-known/webfinger?resource=https://opencloud.example.com"
+curl -fsSI https://opencloud.example.com/ | grep -i content-security-policy
+```
+
+The `issuer` in the first response should be `https://id.example.com`. The second should have an issuer link to the same place. It needs the `resource` part, so don't trim that off. The last one should include both `https://id.example.com/` and `wss://id.example.com`.
+
+Now open OpenCloud in a private window and sign in with your passkey. Look for a file you recognize, check your role, and upload something small. If you use public links, open one in another private window without signing in.
+
+And there we go. Same files, new login.
+
+## Reconnecting the desktop app
+
+My phone signed in without a problem. The desktop app was a different story.
+
+I was on the 4.0.0.3642 client for macOS. When I tried to sign back in on the existing connection, it told me I was a different user, even though the email matched. Trying again didn't help. I had to remove the connection and add the account again. I don't know exactly what caused it.
+
+<Warning>
+Back up your local folders before removing the connection, especially anything that hasn't synced. The app may download everything again, so make sure you have the space.
+</Warning>
+
+The app said it wouldn't delete my local files, and it didn't. But it wouldn't pick those folders back up either. I ended up with `Personal (2)` and a second download. An OpenCloud maintainer says [that's the intended behavior](https://github.com/opencloud-eu/desktop/issues/1075).
+
+Here's what I'd do:
+
+1. Pause anything writing to your OpenCloud folder and compare it with the files in your browser.
+2. Remove the account from the desktop app, then rename the old folder. Keep it for now.
+3. Add the account again and sync one space at a time.
+4. Copy over anything that only exists in the old folder, without replacing newer files.
+5. Delete the old folder only once everything is synced and you've checked it.
+
+I also saw `Remote host signaled shutdown` during the big download. Syncing fewer folders at a time and using Restart sync got it moving again. My personal space and part of my projects finished, but the rest was still downloading when I wrote this.
+
+## Going back to the built-in login
+
+I haven't needed to do this myself. Remove `:idm/pocketid.yml` from `COMPOSE_FILE`, then recreate OpenCloud:
+
+```bash
+docker compose up -d --force-recreate opencloud
+```
+
+That turns the built-in login back on with the user directory we left in place, so use your old OpenCloud username and password. Keep that password saved. This is also how you'd get back in if Pocket ID is down for a while. Desktop and mobile apps will probably need to sign in again.
+
+Don't delete your OpenCloud data or Pocket ID database to fix a bad login. If you've only lost your passkey, use [Pocket ID's recovery steps](https://pocket-id.org/docs/troubleshooting/account-recovery) instead.
+
+## Troubleshooting
+
+| What you see | What to check |
+|---|---|
+| Stuck on "Logging you in" | Make sure the `web` client is Public. |
+| "Not yet authorized" after signing in | Check that the usernames match, then check your group and `opencloud_role` in Data preview. |
+| A new, empty account | Check for `PROXY_USER_OIDC_CLAIM: sub` or `idm/external-idp.yml` in your setup. Your old account should still have your files. |
+| Pocket ID rejects the callback | Compare the web address, including the trailing slash. |
+| The browser blocks Pocket ID | Check `IDP_DOMAIN` and the `wss://` line in `csp.yaml`. |
+| Image previews stopped working | Make sure you kept `thumbnails` in `OC_EXCLUDE_RUN_SERVICES` if it was there before. |
+| Desktop or mobile keeps signing you out | Don't remove `offline_access` from the app's scopes. Without it, [the login ends with your Pocket ID session](https://pocket-id.org/docs/guides/clients). |
+
+If you're using my [split DNS setup](/split-dns-homelab), do note that your login page now lives on the Pocket ID domain. Check any rules you made to keep OpenCloud sign-in private.
+
+That's one less password to keep track of. If you've moved the desktop app over without downloading everything again, I'd love to know how you did it. With all that, I do hope you have an absolutely beautiful day.

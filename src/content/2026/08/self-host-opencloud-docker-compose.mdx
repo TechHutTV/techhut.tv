@@ -89,7 +89,7 @@ Take a second and look around in there, because this repo is modular in a way I 
 - `traefik/` is the built-in reverse proxy, for people who don't already have one
 - `weboffice/` is Collabora or Euro Office
 - `search/` is Apache Tika for full text search
-- `idm/` is Keycloak and LDAP for real identity management
+- `idm/` is Keycloak and LDAP for real identity management. If you want Pocket ID, [use my separate guide](#passkey-login-with-pocket-id)
 - `radicale/` is calendars and contacts
 - `antivirus/` is ClamAV
 - `storage/` is the S3 option we're deliberately skipping
@@ -317,13 +317,11 @@ If NGINX Proxy Manager is on another machine:
 COMPOSE_FILE=docker-compose.yml:search/tika.yml:external-proxy/opencloud-exposed.yml
 ```
 
-Pin Tika to the version tested with this OpenCloud release instead of using the floating `latest` tag:
+The current Compose files already pin Tika to 4.2.0, so you don't need to set a version. OpenCloud added [support for Tika 4 in 8.0.0](https://github.com/opencloud-eu/opencloud/releases/tag/v8.0.0).
 
-```bash
-TIKA_IMAGE=apache/tika:3.3.1.0
-```
-
-At the time of writing, `apache/tika:latest` can resolve to Tika 4.0.0. OpenCloud 7.5.0 will connect to it and send documents for extraction without an obvious error, but the extracted content may not become searchable. Tika 3.3.1 works correctly.
+<Note>
+I originally set this up with OpenCloud 7.5.0 and pinned `TIKA_IMAGE=apache/tika:3.3.1.0`, because 7.5.0 couldn't search the text Tika 4 sent back. If you're still on 7.5.0 with its original Compose files, keep that line. Once you update, remove it. The current files ignore `TIKA_IMAGE` and use `TIKA_DOCKER_TAG` instead. I haven't repeated my PDF test on 9.3.0, so run the search check below.
+</Note>
 
 ```bash
 docker compose up -d --force-recreate tika opencloud
@@ -344,7 +342,7 @@ docker compose exec opencloud opencloud search index --all-spaces --force-rescan
 
 That can take a while on a large library, but it saves you from opening and resaving every old document individually. Once it finishes, hard-refresh the browser before testing because the web app reads the full-text-search feature flag when it loads.
 
-The base Tika image handles PDFs, Office docs, and plain text just fine. If you need OCR on scanned documents, use the matching `apache/tika:3.3.1.0-full` image, but most people won't. Tika does cost you some CPU on every upload since each file gets run through extraction, which is why it ships turned off.
+The base Tika image handles PDFs, Office docs, and plain text just fine. If you need OCR on scanned documents, set `TIKA_DOCKER_VARIANT=full`, but most people won't. Tika does cost you some CPU on every upload since each file gets run through extraction, which is why it ships turned off.
 
 ### Document Editing with Euro Office
 
@@ -391,6 +389,12 @@ Now create a new `.docx`, type something, close it, reopen it, and confirm your 
 The JWT secret is passed into Euro Office and should be unique and difficult to guess. Set it before creating the container; don't leave the example value in place.
 
 And because we used the `-exposed` overlay, port 9900 is bound on every interface of that box, not just localhost. Exact same rule as port 9200 earlier, so firewall it to your proxy's IP. Between those two, don't assume anything is guarding that document server for you.
+
+### Passkey Login with Pocket ID
+
+You can replace OpenCloud's login page with [Pocket ID](https://pocket-id.org/) and sign in with a passkey. If you already have files in OpenCloud, don't add the included `idm/external-idp.yml`. It uses a separate user directory and can leave you in a new, empty account.
+
+I wrote a separate guide to [moving OpenCloud to Pocket ID and keeping your account](/opencloud-pocket-id-passkey-login).
 
 ### Radicale for Calendars and Contacts
 
@@ -475,6 +479,12 @@ Compare any of this to backing up Nextcloud, where you need the data directory, 
 
 ## Updating
 
+The Compose file pins a specific version, so `git pull` is what moves you forward. I installed 7.5.0, and the `main` branch is on 9.3.0 as of December 2026. I like that as a default, since you're not going to get surprise-upgraded because a `latest` tag moved under you overnight.
+
+Take a [backup](#backups-which-is-the-whole-point) and read the release notes first. If you're still on 7.5.0, go through the [8.x](https://docs.opencloud.eu/docs/admin/maintenance/upgrade/upgrade-8.x.x) and [9.x](https://docs.opencloud.eu/docs/admin/maintenance/upgrade/upgrade-9.x.x) upgrade guides before running anything. Version 8 needs a search reindex, and version 9 adds new settings to your config file.
+
+Once you've checked the steps for your version:
+
 ```bash
 cd opencloud-compose
 git pull
@@ -482,17 +492,19 @@ docker compose pull
 docker compose up -d
 ```
 
-The compose file pins a specific version, currently 7.5.0, so `git pull` is what moves you forward. I like that as a default, since you're not going to get surprise-upgraded because a `latest` tag moved under you overnight.
-
-Take a snapshot before you upgrade anyway. And read the release notes, because OpenCloud is moving quickly, and a fast-moving young project is exactly where you want to know what changed before you find out the hard way.
-
-The nice part is there are no schema migrations to sit through. New container, same data directory, back up in seconds.
+There's still no separate database to migrate, but do finish any extra steps from those guides.
 
 ## Troubleshooting
 
 ### The Desktop Client Can't Authenticate
 
 Turn off Block Common Exploits on the proxy host. This is the number one issue and the web UI working fine will send you looking in all the wrong places.
+
+### The Desktop Client Creates a Personal (2) Folder
+
+This can happen if you remove your account from the desktop app and add it again. It won't reuse the old folder, so it makes a new one and downloads everything again. A maintainer says [that's the intended behavior](https://github.com/opencloud-eu/desktop/issues/1075).
+
+Before removing an account, back up anything that hasn't synced and make sure you have room for another copy. Rename the old folder and keep it until the new sync finishes and you've checked your files.
 
 ### The Container Keeps Restarting
 
@@ -530,7 +542,7 @@ docker compose restart opencloud
 
 ### Full Text Search Finds Filenames but Not PDF Contents
 
-First, confirm `TIKA_IMAGE=apache/tika:3.3.1.0` and make sure `search/tika.yml` is still present in `COMPOSE_FILE`, then run `docker compose up -d --force-recreate tika opencloud`. It is possible to have a healthy Tika container left over from an earlier deployment while the current OpenCloud container was recreated without the Tika overlay. In that state Tika is running, but OpenCloud does not have the extractor settings and will only search filenames.
+First, make sure `search/tika.yml` is still present in `COMPOSE_FILE`. If you're on OpenCloud 7.5.0, also check that you're [using Tika 3](#full-text-search-with-tika). Then run `docker compose up -d --force-recreate tika opencloud`. It is possible to have a healthy Tika container left over from an earlier deployment while the current OpenCloud container was recreated without the Tika overlay. In that state Tika is running, but OpenCloud does not have the extractor settings and will only search filenames.
 
 Check the resolved services and the environment on the running OpenCloud container:
 
