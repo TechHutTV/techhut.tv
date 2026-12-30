@@ -91,7 +91,7 @@ export default function App({ Component, pageProps }) {
       <AnnouncementBannerProvider>
           <MDXProvider components={mdxComponents}>
               <Layout
-                key={router.asPath}
+                key={router.asPath.split(/[?#]/)[0]}
                 title={pageProps.title?.toString()}
                 tableOfContents={tableOfContents}
                 coverImage={cover}
