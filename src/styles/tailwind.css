@@ -2,6 +2,9 @@
    Two hues plus neutral grays. Spearmint acts, ice informs.
    Bright mint/ice never as text on light surfaces — drop to the 800 step. */
 :root {
+  --font-sans: 'Inter Variable';
+  --font-display: 'Outfit Variable';
+  --font-mono: 'JetBrains Mono Variable';
   --th-brand: #08734f; /* sea green */
   --th-info: #08748e; /* deep cyan */
   --th-surface: #fafafa; /* off-white */

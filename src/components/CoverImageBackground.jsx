@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useScrollBlur } from '@/hooks/useScrollBlur'
-import clsx from 'clsx'
+import Image from 'next/image'
 
 /**
  * CoverImageBackground component
@@ -46,13 +46,13 @@ export function CoverImageBackground({
         style={{ zIndex: -20 }}
         aria-hidden="true"
       >
-        <img
+        <Image
           src={imageUrl}
           alt=""
           role="presentation"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
+          fill
+          sizes="(max-aspect-ratio: 16/9) 178vh, 100vw"
+          priority
           className="absolute inset-0 w-full h-full object-cover"
           style={imageStyle}
           onError={() => {

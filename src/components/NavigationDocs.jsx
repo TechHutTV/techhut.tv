@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/publicPath'
 import { useRouter } from 'next/router'
 import clsx from 'clsx'
 import Link from 'next/link'
@@ -67,7 +68,7 @@ export function NavigationDocs({ className }) {
 }
 
 export function SidebarFooter({ className }) {
-    const linkClass = "flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+    const linkClass = "flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
     return (
         <div className={clsx(
             "pt-3 mt-3 px-2 border-t border-zinc-900/5 dark:border-white/5",
@@ -119,7 +120,8 @@ const STORAGE_PREFIX = 'sidebar-group-open:'
 
 function NavigationGroup({ group, className }) {
     let router = useRouter()
-    const hasActiveChild = checkIfChildIsActive(group.pages, router.pathname)
+    const currentPath = publicPath(router.asPath)
+    const hasActiveChild = checkIfChildIsActive(group.pages, currentPath)
     const [isOpen, setIsOpen] = useState(group.defaultOpen || hasActiveChild)
 
     useEffect(() => {
@@ -147,20 +149,21 @@ function NavigationGroup({ group, className }) {
     return (
         <li className={clsx('mb-2', className)}>
             <button
+                aria-expanded={isOpen}
                 onClick={toggleOpen}
-                className="flex items-center justify-between w-full py-1.5 px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors text-zinc-500 dark:text-ink-faint hover:text-zinc-900 dark:hover:text-zinc-300"
+                className="flex items-center justify-between w-full py-1.5 px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-300"
             >
                 <div className="flex items-center gap-2">
                     {group.icon && (
                         <span className={clsx(
                             'flex-shrink-0',
-                            hasActiveChild ? 'text-primary-800 dark:text-primary-500' : 'text-zinc-400 dark:text-zinc-600'
+                            hasActiveChild ? 'text-primary-800 dark:text-primary-500' : 'text-zinc-600 dark:text-zinc-400'
                         )}>
                             {group.icon}
                         </span>
                     )}
                     <span>{group.title}</span>
-                    <span className="font-normal normal-case tracking-normal text-[10px] text-zinc-400 dark:text-zinc-600">
+                    <span className="font-normal normal-case tracking-normal text-[10px] text-zinc-600 dark:text-zinc-400">
                         {group.pages.length}
                     </span>
                 </div>
@@ -196,7 +199,7 @@ function NavigationGroup({ group, className }) {
                         {isChips ? (
                             <div className="flex flex-wrap gap-1.5 mt-2 px-2 pb-1">
                                 {group.pages.map((page) => {
-                                    const isActive = router.pathname === page.href
+                                    const isActive = currentPath === page.href
                                     return (
                                         <TagChip key={page.href} href={page.href} active={isActive}>
                                             {page.title}
@@ -207,7 +210,7 @@ function NavigationGroup({ group, className }) {
                         ) : (
                             <ul role="list" className="mt-1 ml-2">
                                 {group.pages.map((page) => {
-                                    const isActive = router.pathname === page.href
+                                    const isActive = currentPath === page.href
                                     return (
                                         <li key={page.href}>
                                             <NavLink href={page.href} active={isActive}>

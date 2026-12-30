@@ -1,3 +1,4 @@
+import { useCopyText } from '@/components/CopyText'
 import {
   Children,
   createContext,
@@ -45,56 +46,57 @@ function ClipboardIcon(props) {
   )
 }
 
-function CopyButton({ code }) {
-  let [copyCount, setCopyCount] = useState(0)
-  let copied = copyCount > 0
+function CopyButton({ preRef }) {
+  const { copy, pending, fallback } = useCopyText()
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    if (copyCount > 0) {
-      let timeout = setTimeout(() => setCopyCount(0), 2000)
+    if (copied) {
+      let timeout = setTimeout(() => setCopied(false), 2000)
       return () => {
         clearTimeout(timeout)
       }
     }
-  }, [copyCount])
+  }, [copied])
 
   return (
-    <button
-      type="button"
-      className={clsx(
-        'group/button absolute right-3 top-1/2 -translate-y-1/2 overflow-hidden rounded-sm px-2 py-1 text-[10px] font-medium opacity-0 transition focus:opacity-100 group-hover:opacity-100 flex items-center justify-center min-w-[55px]',
-        copied
-          ? 'bg-primary-500/20 text-primary-800 dark:text-primary-400'
-          : 'bg-zinc-700/20 dark:bg-zinc-100/20 hover:bg-zinc-700/30 dark:hover:bg-zinc-100/30 text-zinc-700 dark:text-zinc-300'
-      )}
-      onClick={() => {
-        window.navigator.clipboard.writeText(code).then(() => {
-          setCopyCount((count) => count + 1)
-        }).catch((err) => {
-          console.error('Failed to copy code:', err)
-        })
-      }}
-    >
-      <span
-        aria-hidden={copied}
+    <>
+      {fallback}
+      <button
+        aria-disabled={pending}
+        type="button"
         className={clsx(
-          'pointer-events-none flex items-center justify-center gap-0.5 transition duration-300',
-          copied && '-translate-y-1.5 opacity-0'
+          'group/button absolute right-3 top-1/2 -translate-y-1/2 overflow-hidden rounded-sm px-2 py-1 text-[10px] font-medium opacity-0 transition focus:opacity-100 group-hover:opacity-100 flex items-center justify-center min-w-[55px]',
+          copied
+            ? 'bg-primary-500/20 text-primary-800 dark:text-primary-400'
+            : 'bg-zinc-700/20 dark:bg-zinc-100/20 hover:bg-zinc-700/30 dark:hover:bg-zinc-100/30 text-zinc-700 dark:text-zinc-300'
         )}
+        onClick={async () => {
+          setCopied(false)
+          if (await copy(preRef.current.textContent)) setCopied(true)
+        }}
       >
-        <ClipboardIcon className="h-3 w-3 fill-zinc-400/20 stroke-current" />
-        Copy
-      </span>
-      <span
-        aria-hidden={!copied}
-        className={clsx(
-          'pointer-events-none absolute inset-0 flex items-center justify-center transition duration-300',
-          !copied && 'translate-y-1.5 opacity-0'
-        )}
-      >
-        ✓ Copied
-      </span>
-    </button>
+        <span
+          aria-hidden={copied}
+          className={clsx(
+            'pointer-events-none flex items-center justify-center gap-0.5 transition duration-300',
+            copied && '-translate-y-1.5 opacity-0'
+          )}
+        >
+          <ClipboardIcon className="h-3 w-3 fill-zinc-400/20 stroke-current" />
+          Copy
+        </span>
+        <span
+          aria-hidden={!copied}
+          className={clsx(
+            'pointer-events-none absolute inset-0 flex items-center justify-center transition duration-300',
+            !copied && 'translate-y-1.5 opacity-0'
+          )}
+        >
+          ✓ Copied
+        </span>
+      </button>
+    </>
   )
 }
 
@@ -120,15 +122,18 @@ function CodePanelHeader({ tag, label }) {
   )
 }
 
-function CodePanel({ tag, label, code, children }) {
+function CodePanel({ tag, label, children }) {
   let child = Children.only(children)
   let preRef = useRef(null)
-  let [codeText, setCodeText] = useState(code || '')
+  const [scrollable, setScrollable] = useState(false)
 
   useEffect(() => {
-    if (preRef.current) {
-      setCodeText(preRef.current.textContent || '')
-    }
+    const pre = preRef.current
+    const update = () => setScrollable(pre.scrollWidth > pre.clientWidth)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(pre)
+    return () => observer.disconnect()
   }, [children])
 
   return (
@@ -138,8 +143,14 @@ function CodePanel({ tag, label, code, children }) {
         label={child.props.label ?? label}
       />
       <div className="relative bg-zinc-50 dark:bg-dark-lighter">
-        <pre ref={preRef} className="overflow-x-auto p-4 text-xs text-zinc-900 dark:text-zinc-100">{children}</pre>
-        <CopyButton code={codeText} />
+        <pre
+          ref={preRef}
+          tabIndex={scrollable ? 0 : undefined}
+          role={scrollable ? 'region' : undefined}
+          aria-label={scrollable ? 'Scrollable code example' : undefined}
+          className="overflow-x-auto p-4 text-xs text-zinc-900 dark:text-zinc-100 focus-visible:outline focus-visible:-outline-offset-2"
+        >{children}</pre>
+        <CopyButton preRef={preRef} />
       </div>
     </div>
   )

@@ -21,6 +21,8 @@ Add or update entries in `src/data/apps.json`:
 
 Article titles, summaries, covers, and publication dates come from the generated article index. Do not edit generated article metadata by hand. The site reads video metadata directly from `src/data/apps.json`. `prepareApps` deduplicates articles by canonical URL and videos by ID and sorts each newest first. The original research archive is stored separately in `~/Desktop/research/youtube`; it is not needed to build or test the site. The initial review used public video titles, descriptions and chapters, not transcripts or full videos. Search, categories, and alphabetical/recent sorting still use the newest coverage publication date, independently of the detail page's last-updated date.
 
+The directory stores search, category, and sorting choices in the URL. For example, `/apps?q=adguard&category=Networking&sort=stars` restores the same view when shared or opened with Back. Clearing filters keeps the selected sort.
+
 The homepage shows the twelve most recently covered apps in a horizontally scrollable row between the hero's guide count and “Browse by Topic.” `RecentApps` uses the same `AppCard` component and prepared `directoryApps` data as the directory, including icons, summaries, cached stars, and full-card detail links. Selection uses the newest article or video coverage date, with alphabetical ties, and updates automatically as coverage changes. Adjust its `limit` prop to change how many apps are included. The row shows three cards on wide desktops, two on tablets, and a partial next card on phones. Native scrolling supports touch and trackpads; labeled previous/next buttons advance a viewport, respect reduced motion, and disable at the ends. The scroll region and all card links are keyboard-focusable. Homepage cards use third-level headings beneath the section heading.
 
 ## Detail pages
@@ -68,7 +70,7 @@ After verifying a new repository or transfer against authoritative project sourc
 
 ### Refresh locally
 
-With Node.js 22 or later, run `npm run refresh:stars` from the project root. Set `GITHUB_TOKEN` or `GH_TOKEN` through the environment if available; do not put tokens in files or command arguments. Public repository metadata requires no write permission. Unauthenticated requests work but GitHub's lower rate limit may prevent refreshing the full directory in one run.
+With Node.js 24 and dependencies installed, run `npm run refresh:stars` from the project root. Set `GITHUB_TOKEN` or `GH_TOKEN` through the environment if available; do not put tokens in files or command arguments. Public repository metadata requires no write permission. Unauthenticated requests work but GitHub's lower rate limit may prevent refreshing the full directory in one run.
 
 The script validates the mapping and fetches each distinct repository once, serially. Requests time out after 15 seconds and retry transient failures at most twice. Rate limits honor `Retry-After` or the primary-limit reset; secondary limits without timing information wait at least a minute. A wait exceeding 60 seconds, exhausted rate-limit retries, or an authentication failure defers remaining requests to the next run. Logs report each attempt without response bodies or credentials.
 

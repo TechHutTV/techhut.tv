@@ -29,5 +29,8 @@ yarn-error.log*
 .idea
 
 # Lock files (using npm)
-package-lock.json
 /yarn.lock
+
+# Local Playwright output
+/test-results/
+/playwright-report/

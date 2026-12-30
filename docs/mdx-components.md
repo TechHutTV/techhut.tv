@@ -106,7 +106,7 @@ Embedded YouTube video with privacy-enhanced mode.
 
 ### Code Blocks
 
-Fenced code blocks with syntax highlighting via Shiki.
+In articles under `src/content`, write code exactly as readers should copy it. Fenced blocks preserve literal text, including angle brackets, shell redirects, and `import` and `export` statements.
 
 ````mdx
 ```javascript
@@ -115,7 +115,7 @@ console.log(greeting)
 ```
 ````
 
-Supported languages include: `javascript`, `typescript`, `bash`, `python`, `jsx`, `css`, `html`, `json`, `yaml`, and many more.
+MDX pages under `src/pages` also use Shiki for syntax highlighting when a language is specified, such as `javascript`, `typescript`, `bash`, `python`, `jsx`, `css`, `html`, `json`, or `yaml`.
 
 ### CodeGroup
 

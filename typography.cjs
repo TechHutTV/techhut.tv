@@ -52,6 +52,7 @@ module.exports = ({ theme }) => ({
 
       // Layout
       maxWidth: '65ch',
+      overflowWrap: 'anywhere',
       '> *': {
         maxWidth: 'none',
       },
@@ -285,6 +286,7 @@ module.exports = ({ theme }) => ({
 
       // Tables
       table: {
+        overflowWrap: 'normal',
         width: '100%',
         tableLayout: 'auto',
         textAlign: 'left',

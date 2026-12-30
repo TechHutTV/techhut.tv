@@ -1,3 +1,4 @@
+import { articleTags } from '../src/lib/articleTags.js'
 import { writeFileSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { articles } from '../src/data/articles.js'
@@ -28,31 +29,20 @@ function generateSitemap() {
     .filter(file => file.endsWith('.mdx'))
     .map(file => file.replace('.mdx', ''))
 
-  // Get tag pages
-  const tagsDir = join(process.cwd(), 'src/pages/tags')
-  const tags = readdirSync(tagsDir)
-    .filter(file => file.endsWith('.mdx'))
-    .map(file => file.replace('.mdx', ''))
-
-  const today = new Date().toISOString().split('T')[0]
-
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticPages.map(page => `  <url>
-    <loc>${SITE_URL}/${page.path}</loc>
-    <lastmod>${page.lastmod || today}</lastmod>
+    <loc>${SITE_URL}/${page.path}</loc>${page.lastmod ? `\n    <lastmod>${page.lastmod}</lastmod>` : ''}
     <changefreq>monthly</changefreq>
     <priority>${page.priority}</priority>
   </url>`).join('\n')}
 ${categories.map(category => `  <url>
     <loc>${SITE_URL}/categories/${category}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`).join('\n')}
-${tags.map(tag => `  <url>
-    <loc>${SITE_URL}/tags/${tag}</loc>
-    <lastmod>${today}</lastmod>
+${articleTags.map(tag => `  <url>
+    <loc>${SITE_URL}${tag.href}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`).join('\n')}
@@ -64,9 +54,9 @@ ${articles.map(article => `  <url>
   </url>`).join('\n')}
 </urlset>`
 
-  const totalUrls = staticPages.length + categories.length + tags.length + articles.length
+  const totalUrls = staticPages.length + categories.length + articleTags.length + articles.length
   writeFileSync(join(process.cwd(), 'public/sitemap.xml'), sitemap)
-  console.log(`✓ Generated sitemap with ${totalUrls} URLs (${staticPages.length} static, ${categories.length} categories, ${tags.length} tags, ${articles.length} articles)`)
+  console.log(`✓ Generated sitemap with ${totalUrls} URLs (${staticPages.length} static, ${categories.length} categories, ${articleTags.length} tags, ${articles.length} articles)`)
 }
 
 generateSitemap()

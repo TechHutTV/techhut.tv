@@ -17,8 +17,10 @@ The project uses standard Next.js deployment on Vercel with no special configura
 | Framework | Next.js |
 | Build Command | `npm run build` |
 | Output Directory | `.next` |
-| Install Command | `npm install` |
-| Node.js Version | 18.x |
+| Install Command | `npm ci` |
+| Node.js Version | 24.x |
+
+The repository selects Node.js 24 through `.nvmrc` and `package.json`. Use the same major version locally and in CI. Keep `package-lock.json` under version control. Font files come from the installed Fontsource packages so builds can run without contacting Google Fonts.
 
 ### Build Process
 

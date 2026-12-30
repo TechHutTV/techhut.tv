@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="/decks/ato26/styles.css?v=8" />
 <link rel="stylesheet" href="/decks/ato26/reading.css?v=5" />
-<script src="/decks/ato26/deck-stage.js?v=5" defer></script>
+<script src="/decks/ato26/deck-stage.js?v=6" defer></script>
+<script src="/decks/slide-images.js" defer></script>
+<style>deck-stage img[loading="lazy"] { height: auto; }</style>
 </head>
 <body data-deck-mode="reading">
 
@@ -66,8 +68,8 @@
         </ul>
       </div>
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <img src="/decks/ato26/assets/techhut-channel.png" alt="The TechHut YouTube channel page, showing subscriber count and recent videos" style="width:100%; max-height: 460px; object-fit: contain; display:block;"/>
-        <img src="/decks/ato26/assets/netbird-homelab-network.png" alt="NetBird Control Center showing Brandon's homelab peers, resources, and access policies" style="width:100%; max-height: 360px; object-fit: contain; display:block;"/>
+        <img loading="lazy" width="1400" height="793" src="/decks/ato26/assets/techhut-channel.png" alt="The TechHut YouTube channel page, showing subscriber count and recent videos" style="width:100%; max-height: 460px; object-fit: contain; display:block;"/>
+        <img loading="lazy" width="1400" height="643" src="/decks/ato26/assets/netbird-homelab-network.png" alt="NetBird Control Center showing Brandon's homelab peers, resources, and access policies" style="width:100%; max-height: 360px; object-fit: contain; display:block;"/>
       </div>
     </div>
   </div>
@@ -278,7 +280,7 @@
         <li><span>Keep services in separate environments on the same machine.</span></li>
         <li><span>Back up those environments from the same place.</span></li>
       </ul>
-      <img src="/decks/ato26/assets/proxmox-node-overview.png" alt="Proxmox VE node summary showing the list of VMs and LXC containers alongside CPU, RAM, and uptime stats" />
+      <img loading="lazy" width="1600" height="906" src="/decks/ato26/assets/proxmox-node-overview.png" alt="Proxmox VE node summary showing the list of VMs and LXC containers alongside CPU, RAM, and uptime stats" />
     </div>
     <p class="resource-line" style="margin-top: 20px;">Community setup scripts: <a href="https://community-scripts.github.io/ProxmoxVE/">community-scripts.github.io/ProxmoxVE</a></p>
   </div>
@@ -311,7 +313,7 @@
         <li><span><span class="mono">Nextcloud AIO</span> packages the services together. I run it in a Proxmox VM.</span></li>
         <li><span><span class="dim">I still manage updates, storage, and backups.</span></span></li>
       </ul>
-      <img src="/decks/ato26/assets/nextcloud-files.png" alt="Nextcloud Files UI showing the top-level folder list with sizes and modified dates" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="914" src="/decks/ato26/assets/nextcloud-files.png" alt="Nextcloud Files UI showing the top-level folder list with sizes and modified dates" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -328,7 +330,7 @@
         <li><span>The server needs its own backup, including the photos and database.</span></li>
         <li><span><span class="dim">First stable release: October 1, 2025.</span></span></li>
       </ul>
-      <img src="/decks/ato26/assets/immich-timeline.png" alt="Immich timeline showing recent photos grouped by day, with memories at the top" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="914" src="/decks/ato26/assets/immich-timeline.png" alt="Immich timeline showing recent photos grouped by day, with memories at the top" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -345,7 +347,7 @@
         <li><span>Free and open source, including hardware transcoding.</span></li>
         <li><span><span class="dim">Playback depends on the client. Some files need the server to convert them.</span></span></li>
       </ul>
-      <img src="/decks/ato26/assets/jellyfin-home.png" alt="Jellyfin home screen showing My Media libraries and Continue Watching" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="914" src="/decks/ato26/assets/jellyfin-home.png" alt="Jellyfin home screen showing My Media libraries and Continue Watching" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -361,7 +363,7 @@
         <li><span>Your devices sync their encrypted vault through your server.</span></li>
         <li><span class="dim">You handle the server's updates and backups.</span></li>
       </ul>
-      <img src="/decks/ato26/assets/vaultwarden-vault.png" alt="Vaultwarden All vaults view listing saved logins, with usernames and email addresses blurred" style="width:100%; max-height: 620px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="906" src="/decks/ato26/assets/vaultwarden-vault.png" alt="Vaultwarden All vaults view listing saved logins, with usernames and email addresses blurred" style="width:100%; max-height: 620px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -378,14 +380,14 @@
         <li><span>Works with <strong style="color:var(--accent);">thousands</strong> of devices and integrations.</span></li>
         <li><span class="dim">Some integrations still depend on a vendor cloud. Check before buying devices.</span></li>
       </ul>
-      <img src="/decks/ato26/assets/home-assistant-settings.png" alt="Home Assistant Settings page listing devices &amp; services, automations &amp; scenes, areas, apps, and dashboards" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="914" src="/decks/ato26/assets/home-assistant-settings.png" alt="Home Assistant Settings page listing devices &amp; services, automations &amp; scenes, areas, apps, and dashboards" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
 </section>
 
 <section data-screen-label="20 Frigate" class="dark-slide">
-  <img src="/decks/ato26/assets/frigate-events.png" alt="Frigate event log showing person detections in the backyard" style="position:absolute; top:0; right:0; bottom:0; height:100%; width:auto; display:block; z-index:1;"/>
+  <img loading="lazy" width="1200" height="1054" src="/decks/ato26/assets/frigate-events.png" alt="Frigate event log showing person detections in the backyard" style="position:absolute; top:0; right:0; bottom:0; height:100%; width:auto; display:block; z-index:1;"/>
   <div class="content" style="right: auto; bottom: 0; width: 660px;">
     <div class="eyebrow" style="margin-bottom: 14px;"><span class="chip">Frigate</span></div>
     <h1 class="slide-title" style="margin-top: 10px; margin-bottom: 20px; font-size: 60px; max-width: none;">Camera recordings<br/><span class="g">kept at home</span></h1>
@@ -408,7 +410,7 @@
         <li><span>In my setup, NPM serves the home network. It is not forwarded through my router.</span></li>
         <li><span class="dim">NetBird handles remote access separately.</span></li>
       </ul>
-      <img src="/decks/ato26/assets/npm-proxy-hosts.png" alt="NGINX Proxy Manager Proxy Hosts list with Let's Encrypt certs and Online status" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
+      <img loading="lazy" width="1600" height="1031" src="/decks/ato26/assets/npm-proxy-hosts.png" alt="NGINX Proxy Manager Proxy Hosts list with Let's Encrypt certs and Online status" style="width:100%; max-height: 610px; object-fit: contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -452,13 +454,13 @@
     </ul>
     <p class="lede" style="margin-top: 44px;">Those devices need a secure way back to your home network.</p>
     <div class="option-logos">
-      <div><img src="/decks/ato26/assets/logos/netbird.png" alt="NetBird logo"/><span>NetBird</span></div>
-      <div><img src="/decks/ato26/assets/logos/tailscale.png" alt="Tailscale logo"/><span>Tailscale</span></div>
-      <div><img src="/decks/ato26/assets/logos/twingate.png" alt="Twingate logo"/><span>Twingate</span></div>
-      <div><img src="/decks/ato26/assets/logos/wireguard.png" alt="WireGuard logo"/><span>WireGuard</span></div>
-      <div><img src="/decks/ato26/assets/logos/openvpn.png" alt="OpenVPN logo"/><span>OpenVPN</span></div>
-      <div><img src="/decks/ato26/assets/logos/zerotier.png" alt="ZeroTier logo"/><span>ZeroTier</span></div>
-      <div><img src="/decks/ato26/assets/logos/headscale.png" alt="Headscale logo"/><span>Headscale</span></div>
+      <div><img loading="lazy" width="743" height="540" src="/decks/ato26/assets/logos/netbird.png" alt="NetBird logo"/><span>NetBird</span></div>
+      <div><img loading="lazy" width="800" height="800" src="/decks/ato26/assets/logos/tailscale.png" alt="Tailscale logo"/><span>Tailscale</span></div>
+      <div><img loading="lazy" width="140" height="233" src="/decks/ato26/assets/logos/twingate.png" alt="Twingate logo"/><span>Twingate</span></div>
+      <div><img loading="lazy" width="800" height="800" src="/decks/ato26/assets/logos/wireguard.png" alt="WireGuard logo"/><span>WireGuard</span></div>
+      <div><img loading="lazy" width="800" height="776" src="/decks/ato26/assets/logos/openvpn.png" alt="OpenVPN logo"/><span>OpenVPN</span></div>
+      <div><img loading="lazy" width="800" height="800" src="/decks/ato26/assets/logos/zerotier.png" alt="ZeroTier logo"/><span>ZeroTier</span></div>
+      <div><img loading="lazy" width="1516" height="488" src="/decks/ato26/assets/logos/headscale.png" alt="Headscale logo"/><span>Headscale</span></div>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -579,7 +581,7 @@
       </div>
     </div>
     <figure class="selfhost-install">
-      <img src="/decks/ato26/assets/netbird-setup-key-install.png" alt="NetBird setup-key installation panel showing Linux client commands, with the setup key redacted" width="1230" height="1278"/>
+      <img loading="lazy" src="/decks/ato26/assets/netbird-setup-key-install.png" alt="NetBird setup-key installation panel showing Linux client commands, with the setup key redacted" width="1230" height="1278"/>
     </figure>
   </div>
   <div class="chrome-bottom"></div>
@@ -594,7 +596,7 @@
     <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; flex: 1; align-items: center;">
       <picture style="display:block; min-width:0;">
         <source media="(prefers-reduced-motion: reduce), print" srcset="/decks/ato26/assets/control-center-network-poster.png"/>
-        <img src="/decks/ato26/assets/control-center-network.gif" alt="NetBird Control Center showing animated policy connections to homelab peers, groups, and network resources" width="1400" height="792" style="width:100%; height:auto; display:block;"/>
+        <img loading="lazy" src="/decks/ato26/assets/control-center-network.gif" alt="NetBird Control Center showing animated policy connections to homelab peers, groups, and network resources" width="1400" height="792" style="width:100%; height:auto; display:block;"/>
       </picture>
       <div>
         <ul class="term-list">
@@ -623,7 +625,7 @@
         <li><span><span class="dim">This is public sharing. My private services remain on the client connection.</span></span></li>
       </ul>
       </div>
-      <img src="/decks/ato26/assets/netbird-reverse-proxy-service.png" alt="NetBird HTTPS service editor publishing immich.hopkins.sh to an Immich server on the home network" width="1204" height="1024" style="width:100%; height:auto; max-height:680px; object-fit:contain; display:block;"/>
+      <img loading="lazy" src="/decks/ato26/assets/netbird-reverse-proxy-service.png" alt="NetBird HTTPS service editor publishing immich.hopkins.sh to an Immich server on the home network" width="1204" height="1024" style="width:100%; height:auto; max-height:680px; object-fit:contain; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>
@@ -728,7 +730,7 @@
         <li><span><strong>Prometheus</strong> for server and app health: CPU, memory, request rates, and errors.</span></li>
         <li><span><strong>InfluxDB</strong> for measurements over time: Proxmox stats, Docker metrics, and sensor readings.</span></li>
       </ul>
-      <img src="/decks/ato26/assets/slide-46-grafana.avif" alt="Grafana node-exporter dashboard with CPU, memory, network, and disk panels" style="width:100%; max-height: 540px; object-fit: contain; object-position: top; display:block;"/>
+      <img loading="lazy" width="1024" height="417" src="/decks/ato26/assets/slide-46-grafana.avif" alt="Grafana node-exporter dashboard with CPU, memory, network, and disk panels" style="width:100%; max-height: 540px; object-fit: contain; object-position: top; display:block;"/>
     </div>
   </div>
   <div class="chrome-bottom"></div>

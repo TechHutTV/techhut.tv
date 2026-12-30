@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/router'
 import { Search, X } from 'lucide-react'
 import { filterApps } from '@/lib/appDirectory'
 import { AppCard } from '@/components/AppCard'
@@ -8,15 +9,49 @@ const categories = [...new Set(apps.map(app => app.category))].sort()
 const controlStyle = 'rounded-sm border border-zinc-300 bg-zinc-50 text-sm text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800 dark:border-line-strong dark:bg-dark-lighter dark:text-ink dark:focus-visible:outline-primary-500'
 
 export function AppDirectory() {
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
-  const [sort, setSort] = useState('name')
+  const router = useRouter()
+  const [filters, setFilters] = useState({ query: '', category: 'All', sort: 'name' })
+  const { query, category, sort } = filters
+
+  // Ignore our own shallow writes. An older navigation must never replace newer input.
+  useEffect(() => {
+    function restore(_url, { shallow } = {}) {
+      if (shallow) return
+      const params = new URLSearchParams(window.location.search)
+      const single = (name) => params.getAll(name).length === 1 ? params.get(name) : ''
+      const category = single('category')
+      const sort = single('sort')
+      setFilters({
+        query: single('q'),
+        category: categories.includes(category) ? category : 'All',
+        sort: ['recent', 'stars'].includes(sort) ? sort : 'name',
+      })
+    }
+    restore()
+    router.events.on('routeChangeComplete', restore)
+    return () => router.events.off('routeChangeComplete', restore)
+  }, [router.events])
+
+  function update(changes) {
+    const next = { ...filters, ...changes }
+    setFilters(next)
+    const url = new URL(window.location.href)
+    for (const [name, value] of Object.entries({
+      q: next.query,
+      category: next.category === 'All' ? '' : next.category,
+      sort: next.sort === 'name' ? '' : next.sort,
+    })) {
+      if (value) url.searchParams.set(name, value)
+      else url.searchParams.delete(name)
+    }
+    router.replace(url.pathname + url.search + url.hash, undefined, { shallow: true, scroll: false })
+  }
+
   const results = filterApps(apps, { query, category, sort })
   const filtered = query.trim() || category !== 'All'
 
   function reset() {
-    setQuery('')
-    setCategory('All')
+    update({ query: '', category: 'All' })
   }
 
   return (
@@ -32,19 +67,19 @@ export function AppDirectory() {
           <label htmlFor="app-search" className="mb-2 block text-sm font-medium text-zinc-700 dark:text-ink-dim">Find an app</label>
           <div className="relative">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-zinc-500" />
-            <input id="app-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search apps, tools, or what they do…" className={`${controlStyle} h-11 w-full pl-10 pr-3`} />
+            <input id="app-search" type="search" value={query} onChange={event => update({ query: event.target.value })} placeholder="Search apps, tools, or what they do…" className={`${controlStyle} h-11 w-full pl-10 pr-3`} />
           </div>
         </div>
         <div>
           <label htmlFor="app-category" className="mb-2 block text-sm font-medium text-zinc-700 dark:text-ink-dim">Category</label>
-          <select id="app-category" value={category} onChange={event => setCategory(event.target.value)} className={`${controlStyle} h-11 w-full px-3`}>
+          <select id="app-category" value={category} onChange={event => update({ category: event.target.value })} className={`${controlStyle} h-11 w-full px-3`}>
             <option value="All">All categories</option>
             {categories.map(value => <option key={value} value={value}>{value}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="app-sort" className="mb-2 block text-sm font-medium text-zinc-700 dark:text-ink-dim">Sort by</label>
-          <select id="app-sort" value={sort} onChange={event => setSort(event.target.value)} className={`${controlStyle} h-11 w-full px-3`}>
+          <select id="app-sort" value={sort} onChange={event => update({ sort: event.target.value })} className={`${controlStyle} h-11 w-full px-3`}>
             <option value="name">Name: A–Z</option>
             <option value="recent">Recently covered</option>
             <option value="stars">Most GitHub stars</option>

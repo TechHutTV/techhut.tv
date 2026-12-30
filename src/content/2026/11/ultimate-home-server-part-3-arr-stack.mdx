@@ -75,7 +75,7 @@ If you're following along with the video, here's what's different:
 - **The forwarded VPN port is no longer published on the host.** `FIREWALL_VPN_INPUT_PORTS` now only goes to Gluetun's firewall and qBittorrent's `TORRENTING_PORT`, which is all it needs.
 - **`SERVER_COUNTRIES` and `SERVER_CITIES` are commented out by default.** I set Canada in the video, but those filters can break connections with some providers, so they're opt-in now.
 - **`HEALTH_VPN_DURATION_INITIAL` is obsolete in current Gluetun.** The repo's `.env.example` still includes it, but since Gluetun [v3.41.0](https://github.com/qdm12/gluetun/releases/tag/v3.41.0) reworked the health check, it only triggers an "obsolete" warning. You can delete the line.
-- **A commented-out [Jellystat](/jellystat-jellyfin-statistics) block was added**, and the old ytdl-sub block was removed.
+- **A commented-out [Jellystat](/apps/jellystat) block was added**, and the old ytdl-sub block was removed.
 
 ## Before You Start: Folders and Permissions
 

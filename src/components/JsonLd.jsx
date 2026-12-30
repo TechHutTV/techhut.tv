@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/publicPath'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 import { getAuthor } from '@/data/authors'
@@ -68,7 +69,7 @@ export function WebSiteJsonLd() {
  */
 export function ArticleJsonLd({ title, description, date, authors, cover, dateModified }) {
   const router = useRouter()
-  const url = `${SITE_URL}${router.asPath}`
+  const url = `${SITE_URL}${publicPath(router.asPath)}`
 
   // Build author array for schema
   const authorSchema = authors?.map((authorName) => {
@@ -165,7 +166,7 @@ export function JsonLd({ title, description, date, authors, cover, dateModified 
   const hasArticleData = title && (date || authors?.length > 0)
 
   // Build breadcrumb items based on current path
-  const pathSegments = router.asPath.split('/').filter(Boolean)
+  const pathSegments = publicPath(router.asPath).split('/').filter(Boolean)
   const breadcrumbItems = [
     { name: 'Home', href: '/' },
     ...pathSegments.map((segment, index) => {

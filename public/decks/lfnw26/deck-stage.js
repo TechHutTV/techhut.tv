@@ -97,6 +97,10 @@
       pointer-events: none;
       visibility: hidden;
     }
+    /* Keep distant slides out of the lazy-loading viewport. Print includes all slides. */
+    @media screen {
+      ::slotted(section:not([data-deck-near])) { display: none !important; }
+    }
     ::slotted([data-deck-active]) {
       opacity: 1;
       pointer-events: auto;
@@ -482,6 +486,7 @@
       // not the stale deep-link hash from initial load.
       try { history.replaceState(null, '', '#' + (curr + 1)); } catch (e) {}
       this._slides.forEach((s, i) => {
+        s.toggleAttribute('data-deck-near', Math.abs(i - curr) <= 1);
         if (i === curr) s.setAttribute('data-deck-active', '');
         else s.removeAttribute('data-deck-active');
       });
