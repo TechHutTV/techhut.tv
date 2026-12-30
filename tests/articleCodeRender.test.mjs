@@ -25,6 +25,7 @@ async function loadJsx(filename, imports = {}) {
 }
 
 const { Code, Pre } = await loadJsx('components/Code.jsx', {
+  '@/components/CopyText': await loadJsx('components/CopyText.jsx'),
   '@/components/Tag': await loadJsx('components/Tag.jsx'),
   '@/lib/sanitize': sanitize,
 })

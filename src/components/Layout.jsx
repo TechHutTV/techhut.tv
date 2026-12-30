@@ -1,3 +1,4 @@
+import { useCopyText } from '@/components/CopyText'
 import { publicPath } from '@/lib/publicPath'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -88,9 +89,9 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
     fontSize: '18px',
   };
 
-  const copyToClipboard = () => {
-    const currentURL = window.location.href;
-    navigator.clipboard.writeText(currentURL);
+  const { copy, pending, fallback } = useCopyText()
+  const copyToClipboard = async () => {
+    if (!await copy(window.location.href)) return
     toast.info('Page URL copied to clipboard!', {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
@@ -130,6 +131,7 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
   
   return (
     <>
+      {fallback}
       <AnnouncementBanner />
       {coverImage ? (
         <CoverImageBackground
@@ -228,6 +230,7 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
             <li key="copy-link">
               <button
                   style={buttonStyle}
+                  aria-disabled={pending}
                   onClick={copyToClipboard}
                   className="dark:hover:text-slate-300 dark:text-slate-400 text-slate-500 hover:text-slate-700 font-normal'"
               >
