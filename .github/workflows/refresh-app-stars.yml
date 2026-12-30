@@ -41,6 +41,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Generate article index for validation
+        run: npm run gen:articles
+
       - name: Refresh cached counts
         env:
           GITHUB_TOKEN: ${{ github.token }}
