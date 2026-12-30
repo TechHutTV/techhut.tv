@@ -1,10 +1,10 @@
 export const title = "Why My Nginx Proxy Manager LXC Kept Going Down"
-export const description = "Large Immich uploads filled a RAM-backed temporary directory and triggered OOM kills in my Proxmox LXC. Here's how I traced the failure and moved upload buffering to disk."
-export const date = "2026-11-22"
+export const description = "My Proxmox LXC ran out of memory and Linux killed Nginx. Large Immich uploads were the likely trigger. Here's how I moved upload buffering to disk."
+export const date = "2026-12-30"
 export const authors = ["Brandon Hopkins"]
 export const categories = ["Guides"]
 export const tags = ["Homelab", "Self-Host", "Proxmox", "Linux"]
-export const cover = "/docs-static/img/2026/11/nginx-proxy-manager-lxc-out-of-memory/cover.jpg"
+export const cover = "/docs-static/img/2026/12/nginx-proxy-manager-lxc-out-of-memory/cover.jpg"
 
 My Nginx Proxy Manager instance kept taking every domain behind it offline. Restarting the container brought everything back, so that had become my temporary fix. The next time it failed, I checked the logs before restarting it again.
 
