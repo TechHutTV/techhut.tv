@@ -147,6 +147,7 @@ function NavigationGroup({ group, className }) {
     return (
         <li className={clsx('mb-2', className)}>
             <button
+                aria-expanded={isOpen}
                 onClick={toggleOpen}
                 className="flex items-center justify-between w-full py-1.5 px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors text-zinc-500 dark:text-ink-faint hover:text-zinc-900 dark:hover:text-zinc-300"
             >

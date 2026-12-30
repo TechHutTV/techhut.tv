@@ -28,7 +28,7 @@ function TopLevelNavItem({ href, children }) {
   )
 }
 
-export const Header = forwardRef(function Header({ className }, ref) {
+export const Header = forwardRef(function Header({ className, sidebarToggle }, ref) {
   let { isOpen: mobileNavIsOpen } = useMobileNavigationStore()
   let isInsideMobileNavigation = useIsInsideMobileNavigation()
   let { bannerHeight } = useAnnouncements()
@@ -51,7 +51,13 @@ export const Header = forwardRef(function Header({ className }, ref) {
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
-          onClick={toggleSidebar}
+          ref={sidebarToggle}
+          aria-controls="desktop-sidebar"
+          aria-expanded={sidebarIsOpen}
+          onClick={(event) => {
+            event.currentTarget.focus()
+            toggleSidebar()
+          }}
           className="hidden lg:flex items-center justify-center h-6 w-6 rounded-sm transition hover:bg-zinc-900/5 dark:hover:bg-white/5 flex-shrink-0"
           aria-label={sidebarIsOpen ? 'Hide sidebar' : 'Show sidebar'}
         >

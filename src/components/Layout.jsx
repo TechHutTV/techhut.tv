@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import clsx from 'clsx'
@@ -114,6 +114,7 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
   let { bannerHeight } = useAnnouncements()
   let { isOpen: sidebarIsOpen } = useSidebarStore()
   const [mounted, setMounted] = useState(false)
+  const sidebarToggle = useRef(null)
   const [isHoveringSidebar, setIsHoveringSidebar] = useState(false)
   const [isNearLeftEdge, setIsNearLeftEdge] = useState(false)
 
@@ -122,8 +123,9 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
   }, [])
 
 
-  // Determine if sidebar should be visible (forced open OR hover)
-  const sidebarShouldBeVisible = sidebarIsOpen || (isNearLeftEdge || isHoveringSidebar)
+  // Keep a preview open while its controls have keyboard focus.
+  const [sidebarFocused, setSidebarFocused] = useState(false)
+  const sidebarShouldBeVisible = sidebarIsOpen || isNearLeftEdge || isHoveringSidebar || sidebarFocused
   
   return (
     <>
@@ -139,7 +141,7 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
           <div aria-hidden="true" className="deck-grid" />
         </>
       )}
-      <Header />
+      <Header sidebarToggle={sidebarToggle} />
       {/* Hover detection zone on left edge (only when sidebar is closed) */}
       {mounted && !sidebarIsOpen && (
         <div
@@ -158,6 +160,12 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
         style={{ paddingTop: `calc(${bannerHeight}px + 64px)` }}
       >
         <aside
+            id="desktop-sidebar"
+            inert={mounted && !sidebarShouldBeVisible ? '' : undefined}
+            onFocus={(event) => setSidebarFocused(event.target.matches(':focus-visible'))}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setSidebarFocused(false)
+            }}
             className={clsx(
               "contents lg:pointer-events-none lg:fixed lg:z-40 lg:block transition-transform duration-300",
               mounted && !sidebarShouldBeVisible && "lg:-translate-x-full"
@@ -168,7 +176,12 @@ export function Layout({ children, title, date, dateModified, tableOfContents, a
               bottom: '1rem'
             }}
             onMouseEnter={() => setIsHoveringSidebar(true)}
-            onMouseLeave={() => setIsHoveringSidebar(false)}
+            onMouseLeave={(event) => {
+              if (!sidebarIsOpen && !sidebarFocused && event.currentTarget.contains(document.activeElement)) {
+                sidebarToggle.current?.focus({ preventScroll: true })
+              }
+              setIsHoveringSidebar(false)
+            }}
         >
           <div className="contents lg:pointer-events-auto lg:flex lg:flex-col lg:w-56 lg:px-4 lg:pb-4 lg:pt-5 lg:bg-zinc-50/70 lg:dark:bg-dark/70 lg:backdrop-blur-lg 2xl:w-60 sidebar-scroll lg:h-[calc(100vh-64px-2rem)] lg:rounded-md lg:border lg:border-zinc-900/10 lg:dark:border-neutral-700/30">
             <div className="hidden lg:block lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-visible sidebar-scroll lg:-mx-4 lg:px-4">
