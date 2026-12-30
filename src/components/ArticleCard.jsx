@@ -22,11 +22,8 @@ function TileHighlight() {
 
 export function ArticleCard({ article, id }) {
   return (
-    <a
-      id={id}
-      href={article.href}
-      aria-label={article.title}
-      className="group relative scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700 dark:focus-visible:outline-primary-400 flex flex-col rounded-md bg-zinc-50 transition-shadow hover:shadow-md hover:shadow-zinc-900/5 dark:bg-dark-lighter dark:hover:shadow-none overflow-hidden"
+    <div
+      className="group relative flex flex-col rounded-md bg-zinc-50 transition-shadow hover:shadow-md hover:shadow-zinc-900/5 dark:bg-dark-lighter dark:hover:shadow-none overflow-hidden"
     >
       <TileHighlight />
       <div className="absolute inset-0 rounded-md pointer-events-none z-10 border border-zinc-300 group-hover:border-zinc-400 dark:border-line-strong dark:group-hover:border-zinc-600" />
@@ -43,19 +40,25 @@ export function ArticleCard({ article, id }) {
         </div>
       )}
 
-      <div className="relative flex-1 rounded-md px-4 pb-4 pt-4">
+      <div className="flex-1 rounded-md px-4 pb-4 pt-4">
         {article.date && (
-          <time className="block font-mono text-2xs uppercase tracking-wider text-zinc-500 dark:text-ink-faint mb-2" dateTime={article.date}>
+          <time className="block font-mono text-2xs uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2" dateTime={article.date}>
             {formatDate(article.date, 'medium')}
           </time>
         )}
         <h3 className="text-sm font-semibold leading-7 text-zinc-900 dark:text-ink">
-          {article.title}
+          <a
+            id={id}
+            href={article.href}
+            className="scroll-mt-96 after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary-700 dark:focus-visible:after:ring-primary-400"
+          >
+            {article.title}
+          </a>
         </h3>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
           {article.description}
         </p>
       </div>
-    </a>
+    </div>
   )
 }

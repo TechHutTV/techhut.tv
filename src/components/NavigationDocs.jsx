@@ -67,7 +67,7 @@ export function NavigationDocs({ className }) {
 }
 
 export function SidebarFooter({ className }) {
-    const linkClass = "flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+    const linkClass = "flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
     return (
         <div className={clsx(
             "pt-3 mt-3 px-2 border-t border-zinc-900/5 dark:border-white/5",
@@ -149,19 +149,19 @@ function NavigationGroup({ group, className }) {
             <button
                 aria-expanded={isOpen}
                 onClick={toggleOpen}
-                className="flex items-center justify-between w-full py-1.5 px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors text-zinc-500 dark:text-ink-faint hover:text-zinc-900 dark:hover:text-zinc-300"
+                className="flex items-center justify-between w-full py-1.5 px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-300"
             >
                 <div className="flex items-center gap-2">
                     {group.icon && (
                         <span className={clsx(
                             'flex-shrink-0',
-                            hasActiveChild ? 'text-primary-800 dark:text-primary-500' : 'text-zinc-400 dark:text-zinc-600'
+                            hasActiveChild ? 'text-primary-800 dark:text-primary-500' : 'text-zinc-600 dark:text-zinc-400'
                         )}>
                             {group.icon}
                         </span>
                     )}
                     <span>{group.title}</span>
-                    <span className="font-normal normal-case tracking-normal text-[10px] text-zinc-400 dark:text-zinc-600">
+                    <span className="font-normal normal-case tracking-normal text-[10px] text-zinc-600 dark:text-zinc-400">
                         {group.pages.length}
                     </span>
                 </div>

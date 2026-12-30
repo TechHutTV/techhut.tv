@@ -123,12 +123,17 @@ function CodePanelHeader({ tag, label }) {
 function CodePanel({ tag, label, code, children }) {
   let child = Children.only(children)
   let preRef = useRef(null)
+  const [scrollable, setScrollable] = useState(false)
   let [codeText, setCodeText] = useState(code || '')
 
   useEffect(() => {
-    if (preRef.current) {
-      setCodeText(preRef.current.textContent || '')
-    }
+    const pre = preRef.current
+    setCodeText(pre.textContent || '')
+    const update = () => setScrollable(pre.scrollWidth > pre.clientWidth)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(pre)
+    return () => observer.disconnect()
   }, [children])
 
   return (
@@ -138,7 +143,13 @@ function CodePanel({ tag, label, code, children }) {
         label={child.props.label ?? label}
       />
       <div className="relative bg-zinc-50 dark:bg-dark-lighter">
-        <pre ref={preRef} className="overflow-x-auto p-4 text-xs text-zinc-900 dark:text-zinc-100">{children}</pre>
+        <pre
+          ref={preRef}
+          tabIndex={scrollable ? 0 : undefined}
+          role={scrollable ? 'region' : undefined}
+          aria-label={scrollable ? 'Scrollable code example' : undefined}
+          className="overflow-x-auto p-4 text-xs text-zinc-900 dark:text-zinc-100 focus-visible:outline focus-visible:-outline-offset-2"
+        >{children}</pre>
         <CopyButton code={codeText} />
       </div>
     </div>
