@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/publicPath'
 import { useRouter } from 'next/router'
 import clsx from 'clsx'
 import Link from 'next/link'
@@ -119,7 +120,8 @@ const STORAGE_PREFIX = 'sidebar-group-open:'
 
 function NavigationGroup({ group, className }) {
     let router = useRouter()
-    const hasActiveChild = checkIfChildIsActive(group.pages, router.pathname)
+    const currentPath = publicPath(router.asPath)
+    const hasActiveChild = checkIfChildIsActive(group.pages, currentPath)
     const [isOpen, setIsOpen] = useState(group.defaultOpen || hasActiveChild)
 
     useEffect(() => {
@@ -197,7 +199,7 @@ function NavigationGroup({ group, className }) {
                         {isChips ? (
                             <div className="flex flex-wrap gap-1.5 mt-2 px-2 pb-1">
                                 {group.pages.map((page) => {
-                                    const isActive = router.pathname === page.href
+                                    const isActive = currentPath === page.href
                                     return (
                                         <TagChip key={page.href} href={page.href} active={isActive}>
                                             {page.title}
@@ -208,7 +210,7 @@ function NavigationGroup({ group, className }) {
                         ) : (
                             <ul role="list" className="mt-1 ml-2">
                                 {group.pages.map((page) => {
-                                    const isActive = router.pathname === page.href
+                                    const isActive = currentPath === page.href
                                     return (
                                         <li key={page.href}>
                                             <NavLink href={page.href} active={isActive}>

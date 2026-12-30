@@ -1,3 +1,4 @@
+import { articleTags } from './src/lib/articleTags.js'
 import nextMDX from '@next/mdx'
 import {remarkPlugins} from './mdx/remark.mjs'
 import {rehypePlugins} from './mdx/rehype.mjs'
@@ -76,6 +77,9 @@ const nextConfig = {
     },
     redirects: async () => {
         return [
+            ...['/tags/news', '/tags/archive']
+                .filter(source => !articleTags.some(tag => tag.href === source))
+                .map(source => ({ source, destination: '/content', permanent: false })),
             {
                 source: '/decks/index.html',
                 destination: '/decks',

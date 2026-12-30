@@ -106,7 +106,7 @@ The sitemap includes modification dates for articles and app details. Listings a
 **Included URLs**:
 - Static pages (home, content, team, partner)
 - Category pages from `src/pages/categories/`
-- Tag pages from `src/pages/tags/`
+- Tag pages generated from article tags by `src/lib/articleTags.js`. The archive, sidebar and static tag routes use the same list.
 - All articles from generated articles data
 
 **Priorities**:

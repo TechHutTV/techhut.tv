@@ -1,3 +1,4 @@
+import { articleTags } from '@/lib/articleTags'
 import { ArticleCard } from '@/components/ArticleCard'
 import { sortByDate } from '@/lib/dates'
 import { articles } from '@/data/articles'
@@ -30,6 +31,16 @@ export function AllContent({ category = 'All', tag }) {
             </a>
           ))}
         </nav>
+      )}
+      {!tag && category === 'All' && (
+        <details className="not-prose mb-6">
+          <summary className="cursor-pointer text-sm font-medium">Browse by tag</summary>
+          <nav aria-label="Article tags" className="mt-3 flex flex-wrap gap-3 text-sm">
+            {articleTags.map(({ title, href }) => (
+              <a key={href} href={href} className="underline underline-offset-4">{title}</a>
+            ))}
+          </nav>
+        </details>
       )}
       <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
         {results.length} {results.length === 1 ? 'article' : 'articles'}
