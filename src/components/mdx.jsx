@@ -48,7 +48,7 @@ function MdxImage({ src, alt, title, ...props }) {
   const isExternal = src?.startsWith('http://') || src?.startsWith('https://')
 
   // For GIFs or external images, use regular img tag with lazy loading
-  if (isGif || isExternal) {
+  if (isGif || isExternal || !props.width || !props.height) {
     return (
       <img
         src={src}
@@ -62,16 +62,14 @@ function MdxImage({ src, alt, title, ...props }) {
     )
   }
 
-  // For local static images, use Next.js Image with fill mode
+  // The article compiler supplies the intrinsic width and height.
   return (
     <span className="block relative my-4">
       <Image
         src={src}
         alt={imageAlt}
         title={title}
-        width={0}
-        height={0}
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+        sizes="(max-width: 768px) 100vw, 768px"
         className="rounded-lg w-full h-auto"
         style={{ width: '100%', height: 'auto' }}
         loading="lazy"

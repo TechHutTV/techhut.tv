@@ -4,6 +4,7 @@ import fs from 'fs'
 import path from 'path'
 import { slugMap } from '@/data/slugMap'
 import * as mdxComponents from '@/components/mdx'
+import { sizeArticleImages } from '@/lib/articleImages.server'
 import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import GithubSlugger from 'github-slugger'
@@ -125,7 +126,7 @@ export async function getStaticProps({ params }) {
   const source = await serialize(rawContent, {
     mdxOptions: {
       remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeSlug],
+      rehypePlugins: [rehypeSlug, sizeArticleImages],
       development: process.env.NODE_ENV === 'development',
     },
   })

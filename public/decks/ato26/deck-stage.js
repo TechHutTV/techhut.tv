@@ -11,6 +11,10 @@
     .stage { position:absolute; inset:0 0 var(--deck-toolbar-height); display:flex; align-items:center; justify-content:center; }
     .canvas { position:relative; flex-shrink:0; transform-origin:center; }
     ::slotted(section) { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; box-sizing:border-box !important; overflow:hidden; opacity:0; visibility:hidden; pointer-events:none; }
+    /* Keep distant slides out of the lazy-loading viewport. Print includes all slides. */
+    @media screen {
+      ::slotted(section:not([data-deck-near])) { display: none !important; }
+    }
     ::slotted([data-deck-active]) { opacity:1; visibility:visible; pointer-events:auto; }
     .toolbar { position:fixed; inset:auto 0 0; z-index:20; display:flex; justify-content:center; align-items:center; gap:8px; padding:10px 16px; min-height:64px; background:var(--bg,#fafafa); border-top:1px solid var(--line-2,#d4d4d4); font-size:14px; }
     button, select { font:inherit; color:inherit; background:var(--bg,#fafafa); border:1px solid var(--line-2,#d4d4d4); border-radius:4px; min-width:44px; min-height:44px; padding:8px 12px; cursor:pointer; }
@@ -148,7 +152,13 @@
       on(this._root.querySelector("#fullscreen"), "click", () =>
         this._fullscreen(),
       );
-      on(this._root.querySelector("#print"), "click", () => window.print());
+      on(this._root.querySelector("#print"), "click", async () => {
+        await Promise.allSettled([...this.querySelectorAll("img")].map((image) => {
+          image.loading = "eager";
+          return image.decode();
+        }));
+        window.print();
+      });
       on(this._root.querySelector("#help-open"), "click", () =>
         this._help.showModal(),
       );
@@ -270,6 +280,7 @@
       if (!this.length) return;
       const reading = this.dataset.mode === "reading";
       this._slides.forEach((slide, i) => {
+        slide.toggleAttribute("data-deck-near", reading || Math.abs(i - this._index) <= 1);
         slide.toggleAttribute("data-deck-active", i === this._index);
         slide.inert = !reading && i !== this._index;
         if (reading || i === this._index) slide.removeAttribute("aria-hidden");

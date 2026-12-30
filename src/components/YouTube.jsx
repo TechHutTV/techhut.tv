@@ -112,6 +112,7 @@ export function YouTube({
       {...props}
     >
       <iframe
+        loading="lazy"
         src={embedUrl}
         title={title || 'YouTube video player'}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

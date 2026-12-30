@@ -31,6 +31,7 @@ const { Code, Pre } = await loadJsx('components/Code.jsx', {
 
 async function renderArticle(body) {
   const { default: ArticlePage, getStaticProps } = await loadJsx('pages/[slug].jsx', {
+    '@/lib/articleImages.server': await import('../src/lib/articleImages.server.js'),
     '@/components/mdx': { code: Code, pre: Pre },
     '@/data/slugMap': { slugMap: { example: { path: 'example.mdx' } } },
     fs: { readFileSync: () => 'export const title = "Test article"\n\n' + body },
@@ -58,4 +59,10 @@ test('article examples preserve imports and exports inside fences', async () => 
   const html = await renderArticle('```js\nimport value from "sample"\nexport const label = "example"\n```')
   assert.match(html, /import value from &quot;sample&quot;\nexport const label = &quot;example&quot;/)
   assert.doesNotMatch(html, /Test article/)
+})
+
+test('local images have intrinsic dimensions without fetching remote images', async () => {
+  const html = await renderArticle('![Rules](/docs-static/img/2026/12/adguard-home-proxmox-setup/custom-rules.png)\n\n![External](https://example.org/image.jpg)')
+  assert.match(html, /width="1730" height="1250"/)
+  assert.match(html, /src="https:\/\/example.org\/image.jpg"/)
 })
