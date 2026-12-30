@@ -1686,6 +1686,7 @@
     "category": "Files & Photos",
     "description": "Host file storage, sharing, search, and document collaboration with Docker.",
     "coverage": [
+      "/opencloud-pocket-id-passkey-login",
       "/split-dns-homelab",
       "/self-host-opencloud-docker-compose"
     ],
@@ -1777,7 +1778,8 @@
     "description": "Use a passkey to sign in to self-hosted apps that support OpenID Connect.",
     "coverage": [
       "/self-host-netbird-pocketid",
-      "/pocket-id-v3-immich"
+      "/pocket-id-v3-immich",
+      "/opencloud-pocket-id-passkey-login"
     ],
     "icon": "/app-icons/pocket-id.png",
     "videos": [

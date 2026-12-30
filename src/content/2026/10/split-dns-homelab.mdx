@@ -252,7 +252,7 @@ The block belongs to the NetBird reverse proxy. It doesn't change NPM or the app
 
 Paths are [case-sensitive literal prefixes](https://docs.netbird.io/manage/reverse-proxy#path-based-routing), so `/login` also matches `/login/callback` and `/login-extra`, but not `/Login`. The longest matching prefix wins, so check for more specific targets. Upgrade every proxy instance in the selected cluster before relying on access actions; older proxies ignore them.
 
-OpenCloud uses OIDC, so check its actual sign-in and authentication endpoints before applying the `/login` example. I want public file shares to stay available, so test a share link from an away device with NetBird off, then test a fresh login and the sync client through the private route. Confirm that the block covers the sign-in methods you intend to restrict.
+OpenCloud uses OIDC, so check its actual sign-in and authentication endpoints before applying the `/login` example. I want public file shares to stay available, so test a share link from an away device with NetBird off, then test a fresh login and the sync client through the private route. Confirm that the block covers the sign-in methods you intend to restrict. If you [moved OpenCloud's login to Pocket ID](/opencloud-pocket-id-passkey-login), the sign-in page is on your Pocket ID domain, so a path rule on the OpenCloud domain won't block it.
 
 ## Check each connection path
 
