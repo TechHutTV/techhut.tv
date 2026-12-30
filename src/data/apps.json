@@ -1836,6 +1836,7 @@
     "category": "Backup & Virtualization",
     "description": "Host and manage virtual machines, containers and server storage.",
     "coverage": [
+      "/adguard-home-proxmox-setup",
       "/proxmox-backup-server-complete-guide",
       "/monitor-home-server-grafana-prometheus-influxdb"
     ],
