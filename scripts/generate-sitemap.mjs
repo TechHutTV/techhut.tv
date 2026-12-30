@@ -34,25 +34,20 @@ function generateSitemap() {
     .filter(file => file.endsWith('.mdx'))
     .map(file => file.replace('.mdx', ''))
 
-  const today = new Date().toISOString().split('T')[0]
-
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticPages.map(page => `  <url>
-    <loc>${SITE_URL}/${page.path}</loc>
-    <lastmod>${page.lastmod || today}</lastmod>
+    <loc>${SITE_URL}/${page.path}</loc>${page.lastmod ? `\n    <lastmod>${page.lastmod}</lastmod>` : ''}
     <changefreq>monthly</changefreq>
     <priority>${page.priority}</priority>
   </url>`).join('\n')}
 ${categories.map(category => `  <url>
     <loc>${SITE_URL}/categories/${category}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`).join('\n')}
 ${tags.map(tag => `  <url>
     <loc>${SITE_URL}/tags/${tag}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`).join('\n')}

@@ -85,6 +85,9 @@ function generateArticles() {
       dateModified: dateModified || date, // Fall back to publish date if no git history
       href: `/${slug}`,
       cover: cover || null,
+      coverBytes: cover?.startsWith('/docs-static/')
+        ? fs.statSync(path.join(__dirname, '../public', decodeURIComponent(cover))).size
+        : null,
       categories,
       tags,
     })

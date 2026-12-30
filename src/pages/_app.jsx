@@ -87,6 +87,7 @@ export default function App({ Component, pageProps }) {
         title={pageProps.title}
         description={description}
         date={pageProps.date}
+        dateModified={pageProps.dateModified}
         authors={pageProps.authors}
         cover={cover}
       />

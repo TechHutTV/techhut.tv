@@ -101,7 +101,7 @@ export const slugMap = {
 
 **Output**: `public/sitemap.xml`
 
-Generates XML sitemap for search engines.
+The sitemap includes modification dates for articles and app details. Listings and other pages omit the date when no reliable modification time is available.
 
 **Included URLs**:
 - Static pages (home, content, team, partner)
@@ -124,7 +124,7 @@ Generates XML sitemap for search engines.
 
 **Output**: `public/rss.xml`
 
-Generates RSS 2.0 feed for feed readers.
+The generator and the live `/rss` route share the RSS 2.0 serializer in `src/lib/rss.js`. Regenerate the article index after replacing a cover so its enclosure byte length stays current.
 
 **Features**:
 - Proper XML escaping
