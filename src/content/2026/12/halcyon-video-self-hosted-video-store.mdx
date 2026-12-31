@@ -18,15 +18,15 @@ Now, if we're going to recreate a trip to Blockbuster, I'm going straight to the
 
 Open the [public store](https://halcyon-video.github.io/halcyon-video/) on your computer real quick. Click a shelf to go over to it, click a case to pick it up and click the front to turn it around. Hit `Esc` to back out. If you want to walk around, hit `F` and use `WASD` and your mouse. Press `F` again to go back to browsing the shelves.
 
-Those streaming titles will send you over to the service that carries the movie. I want to hit Play and watch the copy I already have on my server. For that you can use Jellyfin, Plex or Emby.
+Those streaming titles can take you to the movie's page, the service's search results or TMDB's list of places to watch it. I want to hit Play and watch the copy I already have on my server. I'm using Jellyfin for this guide. Halcyon also works with [Plex](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/README.md?plain=1#L513-L518) and Emby.
 
-You can [run Halcyon locally](https://github.com/halcyon-video/halcyon-video#local-launchers) on Windows, macOS or Linux. I'd do that on a dedicated home theater PC if I wanted to open local files in mpv. For a house full of devices, I'd run one container on the server and open the store from whatever computer I'm using.
+You can [run Halcyon locally](https://github.com/halcyon-video/halcyon-video#local-launchers) on Windows, macOS or Linux. I'd do that on a dedicated home theater PC for mpv. Do note that [Halcyon 0.34.1](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/vite.config.ts#L264-L267) only opens local files in mpv under `/mnt/data1` through `/mnt/data4`. For a house full of devices, I'd run one container on the server and open the store from whatever computer I'm using.
 
 Your browser draws the store. Jellyfin still handles the movies and any transcoding, so you can leave your media shares and GPU settings alone. If you followed [part two of my home server series](/ultimate-home-server-part-2-jellyfin), you can even leave Jellyfin on the Proxmox VM and run Halcyon on another machine.
 
 ## Install with Docker Compose
 
-I added Halcyon to the bottom of [my Servarr Compose file](https://github.com/TechHutTV/homelab/blob/main/media/compose.yaml). If you're following along with [part three of my home server series](/ultimate-home-server-part-3-arr-stack), check for `halcyon:` there first.
+If you're following along with [part three of my home server series](/ultimate-home-server-part-3-arr-stack), you can add Halcyon to the bottom of [my Servarr Compose file](https://github.com/TechHutTV/homelab/blob/main/media/compose.yaml).
 
 To run Halcyon on its own, open a terminal on a server with [Docker Compose](/7-docker-basics-for-beginners) installed. If you're adding it to an existing stack, start in that stack's directory and skip the first two commands.
 
@@ -57,7 +57,7 @@ services:
     #   HALCYON_JELLYFIN_URL: http://192.168.1.100:8096
 ```
 
-You can leave the last two lines commented out and enter your Jellyfin address when you open the store. If you'd like to [fill it in for everybody](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1#prefill-jellyfin-for-visitors-docker), uncomment both lines and use the URL you normally open in your browser. Everybody still signs in with their own account.
+You can leave the last two lines commented out and enter your Jellyfin address when you open the store. If you'd like to [fill it in for everybody](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1#prefill-jellyfin-for-visitors-docker), uncomment both lines and use your Jellyfin server's base URL. Everybody still signs in with their own account.
 
 We'll use `halcyon.env` for [Seerr](#request-a-movie-with-seerr) and [RomM](#add-your-romm-games). It can stay empty for now. My Servarr stack passes the main `.env` file to Gluetun, so I like keeping these keys separate. Keep `halcyon.env` out of Git and out of `user-assets`. Anything you put in that folder can be served to visitors.
 
@@ -69,13 +69,13 @@ docker compose up -d halcyon
 docker compose ps halcyon
 ```
 
-Open `http://192.168.1.100:1420` using the IP of the machine running Halcyon. If the IP works but the hostname doesn't, make sure `environment:` is uncommented and add `HALCYON_ALLOWED_HOSTS` under it with the hostname you typed, like `media.home.arpa`. Leave off the protocol and port. Run `docker compose up -d halcyon` again after making changes.
+Open `http://192.168.1.100:1420` using the IP of the machine running Halcyon. If you're using a hostname, make sure it resolves to that IP. If Halcyon says the host isn't allowed, uncomment `environment:` and add `HALCYON_ALLOWED_HOSTS` under it with your hostname, like `media.home.arpa`. Leave off the protocol and port. Run `docker compose up -d halcyon` again after making changes.
 
 The project's [example Compose file](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/docker-compose.yml) builds from source and uses host networking for Remote Play. For regular browser playback, publishing that one port takes care of it.
 
 ## Put your Jellyfin movies on the shelves
 
-Open Jellyfin in another tab on the computer you're going to use. Whatever address works there is the one you want in Halcyon. If you type `localhost` on your laptop, you're asking the laptop where Jellyfin is. A Docker container name like `jellyfin` probably won't do you much good there either.
+Open Jellyfin in another tab on the computer you're going to use. In Halcyon, enter the base URL, like `http://192.168.1.100:8096`. Keep any path like `/jellyfin`, but leave off `/web/` and everything after it. If you type `localhost` on your laptop, you're asking the laptop where Jellyfin is. A Docker container name like `jellyfin` probably won't do you much good there either.
 
 I like using my regular Jellyfin account so I can pick up the movie later in Jellyfin. If this is going on a shared TV and you want a separate watch history, open **Dashboard → Users** in Jellyfin and add a user with a password. Uncheck access to all libraries, select just the ones you want on the TV and save. You can [change that user's access](https://jellyfin.org/docs/general/server/users/adding-managing-users/) later as you add libraries.
 
@@ -88,7 +88,9 @@ Back in Halcyon, look for **New Store Setup** on the computer at the counter.
 
 If you're using Plex, select it under Distributor and enter the code at [plex.tv/link](https://plex.tv/link). Pick your server and libraries. Emby uses your server address and the account on that server.
 
-Hit `/` and look up a movie you know you have. Pick up the case, play a few minutes and stop. Go back over to Jellyfin and check the progress on that same movie. If the title's missing entirely, check which libraries the account can see in Jellyfin before changing anything in Docker.
+Hit `/` and look up a movie you know you have. By default, Jellyfin [ignores progress below 5%](https://github.com/jellyfin/jellyfin/blob/v12.4/MediaBrowser.Model/Configuration/ServerConfiguration.cs#L130-L145), so a couple of minutes might not show up. For a two-hour movie, I'd skip ahead 10 minutes, let it play for a bit and stop. Go back over to Jellyfin and check your progress.
+
+If the title's missing entirely, check which libraries the account can see in Jellyfin before changing anything in Docker.
 
 <Note>
 Keep the example HTTP setup on a trusted home network. If you're using [HTTPS for your homelab](/ultimate-home-server-part-4-ssl-certificates), use the HTTPS address for Jellyfin too, including any path like `/jellyfin`. Your browser can block a secure page from loading media over HTTP.
@@ -96,7 +98,7 @@ Keep the example HTTP setup on a trusted home network. If you're using [HTTPS fo
 
 ## Give the place a little personality
 
-I want TechHut Video on the sign out front. Press `P` to open the system menu and go into **Settings → Store Brand → Store name**. You can change the name there, but the fun part is putting your own logo on the building.
+I want TechHut Video on the sign out front. Press `P` to open the system menu and go into **Store Settings → Store Brand → Store name**. You can change the name there, but the fun part is putting your own logo on the building.
 
 Copy an SVG or a transparent PNG into `user-assets/brand` next to your Compose file. Name it `logo.svg` or `logo.png`. You can even set the store name with a single line in `brand.txt`. Here's what that folder would look like for mine.
 
@@ -107,23 +109,25 @@ user-assets/
     └── brand.txt
 ```
 
-With a PNG, Halcyon traces the outline using the transparent parts of the image. Leave a solid background on there and you'll end up with a rectangular sign. Reload the store and check **Store Brand → Dropped Logo** to see what it found. If you've selected a full brand pack, clear that selection first. The [single logo folder](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/public/user-assets/README.md#L134-L183) is `brand`, singular.
+With a PNG, Halcyon traces the outline using the transparent parts of the image. Leave a solid background on there and you'll end up with a rectangular sign. The [single logo folder](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/public/user-assets/README.md#L134-L165) is `brand`, singular.
+
+If you've selected a full brand pack, clear that selection first. Reload the store and check **Store Brand → Installed artwork**. If you're still seeing the house logo, [**Use installed artwork**](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/settings.ts#L1754-L1771) clears your edits in the brand editor and switches back to your artwork.
 
 Now take a look at the sign, the rental cases and the bag the next time you check out.
 
 Under **Store Look**, cycle through **Store Theme** to change the era. Open **Movie Cases → Media Format** and switch from DVD to VHS.
 
-Now go to **Catalog → New Releases**. I think this is one of the more useful settings in here. If you added a movie from 1985 to Jellyfin yesterday, **Date added** puts it on the new releases wall. Switch to **Release date** if you'd rather see what just came out.
+Now go to **Catalog → New Releases**. I think this is one of the more useful settings in here. With **Date added**, even a movie from 1985 can make the wall if it's one of your 20 latest additions. Do note that Jellyfin uses the [file creation date by default](https://github.com/jellyfin/jellyfin/blob/v12.4/MediaBrowser.Model/Configuration/MetadataConfiguration.cs#L5-L12). Switch to **Release date** if you'd rather see what just came out.
 
 For the whole rental experience go to **Browsing & Rentals**, leave **Quick playback** off and turn on **Carry & checkout**. Grab a tape, back out to the store view and select **Checkout**. Confirm your pick at the register and take the bag home to watch it.
 
 ![The clerk bagging a rental at the checkout counter next to a Please Rewind sign](/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/checkout.jpg)
 
-I'd leave **Rental mode (real lockout)** off. I like the idea of walking up to the counter. Having to return a movie before I can rent another one is a part of this whole experience I'm fine leaving in the '90s.
+I'd leave **Rental mode (real lockout)** off. I like the idea of walking up to the counter. Getting [locked out of the store until Monday morning](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/rental-clock.ts#L9-L14) because I rented a movie Friday night is a part of this whole experience I'm fine leaving in the '90s.
 
 ## Request a movie with Seerr
 
-Say you have the first and third movies in a trilogy. You get everybody settled in to watch the second one and that's the one you're missing. With [Seerr](/apps/seerr) hooked up, the clerk can point out that gap and take a request right there in the store.
+Say you have the first and third movies in a trilogy. You get everybody settled in to watch the second one and that's the one you're missing. If Halcyon can match your Jellyfin collection to TMDB, the clerk can point out that gap and take a request through [Seerr](/apps/seerr) right there in the store.
 
 If you need to get Seerr running, I covered that in [the Servarr guide](/ultimate-home-server-part-3-arr-stack#seerr-for-requests-and-discovery). Connect Seerr to the same Jellyfin server you're using here and sign into Seerr once with your Jellyfin account. If you've already imported that user, you're good to go.
 
@@ -134,28 +138,28 @@ HALCYON_SEERR_URL=http://192.168.1.100:5055
 HALCYON_SEERR_APIKEY=
 ```
 
-If both containers are on the same Docker network, you can use `http://seerr:5055` with the service name from my stack. With the standalone Compose file above, use the server's LAN address. Save and apply the changes.
+In my Servarr stack, you can use `http://seerr:5055` if you put Halcyon on Seerr's Docker network. Add `networks: [servarrnetwork]` under `halcyon:` in `compose.yaml`, lined up with `ports:`. With the standalone Compose file above, just use the server's LAN address. Save and apply the changes.
 
 ```bash
 docker compose config --quiet
 docker compose up -d halcyon
 ```
 
-Reload the store and ask the clerk for a recommendation. When she suggests a movie you don't have, pick **Request this title** for something you actually want. Open **Requests** in Seerr and check which user it came from. [Halcyon matches your Jellyfin account to a Seerr user](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/tools/seerr-user-auth.mjs#L33-L80), so that user's limits and approval settings still apply.
+Reload the store and select **Ask for Recommendations!** on a shelf. Use **Something else?** to go through the clerk's picks. If a movie is missing from your library, select **Request this title**. Open **Requests** in Seerr to check the status and see who requested it. [Halcyon matches your Jellyfin account to a Seerr user](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/tools/seerr-user-auth.mjs#L33-L80), so that user's limits and approval settings still apply.
 
-If you get recommendations but requests fail, check that Halcyon can reach the Jellyfin address saved in Seerr. A Docker hostname like `jellyfin` might work from Seerr while Halcyon is on a different network.
+If a request gets stuck, try these [quick Seerr checks](#quick-seerr-checks).
 
 ### Do I need a TMDB API key?
 
-I'd leave it blank with this setup. Halcyon can get streaming listings through Seerr and has a [built-in catalog](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/streaming-catalog.ts#L168-L203) if you have neither service configured. You can watch your own Jellyfin movies either way.
+I'd leave it blank with this setup. Halcyon can get streaming listings through Seerr and has a [built-in catalog](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/streaming-catalog.ts#L168-L203) if you have neither service configured. You can watch movies in your Jellyfin library either way.
 
-One reason to connect directly to TMDB is to filter out rentals and purchases from the subscription shelves. **Settings → Connection → TMDB API Key** accepts a [v3 API key or a v4 API Read Access Token](https://developer.themoviedb.org/docs/authentication-application). If you enter one, Halcyon uses TMDB first for those listings. Seerr still handles your movie requests.
+One reason to connect directly to TMDB is to filter out rentals and purchases from the subscription shelves. **Store Settings → Connection → TMDB API Key** accepts a [v3 API key or a v4 API Read Access Token](https://developer.themoviedb.org/docs/authentication-application). If you enter one, Halcyon uses TMDB first for those listings. Seerr still handles your movie requests.
 
 ## Add your RomM games
 
 If you're starting with a folder full of ROMs, [set up RomM](/romm-retro-gaming-server) and [try playing a game first](/romm-retro-gaming-server#play-on-one-computer-and-pick-up-on-another). We'll use the same Game Boy Advance game, Anguna, from that setup. Leave RomM open and signed in.
 
-Already have an [EmulationStation library](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.30.0)? You can skip the rest of the RomM setup. In **Settings → Video Games**, select **Choose EmulationStation folder**. Pick the folder on your computer containing the `gamelist.xml` files, scraped artwork and ROMs. Supported games open inside Halcyon that way.
+Already have an [EmulationStation library](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.30.0)? You can skip the rest of the RomM setup. In **Store Settings → Video Games**, select **Choose EmulationStation folder**. Pick the folder on your computer containing the `gamelist.xml` files, scraped artwork and ROMs. Supported games open inside Halcyon that way.
 
 ### Build Halcyon for RomM 5.5.2
 
@@ -196,13 +200,20 @@ docker compose config --quiet
 docker compose up -d halcyon
 ```
 
-Reload Halcyon and open **Settings → Video Games**. Turn on **Enable video game section**, then go into **Platforms** and turn on **Game Boy Advance**. That last one is [off by default](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/settings.ts). Apply your changes and go find the game section.
+Reload Halcyon and open **Store Settings → Video Games**. Turn on **Enable video game section**, then go into **Platforms** and turn on **Game Boy Advance**. That last one is [off by default](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/settings.ts). Apply your changes and go find the game section.
 
 ![The video game department in Halcyon Video with separate console shelves across from the movies](/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/games.jpg)
 
-Rent Anguna and watch for a new tab. [Halcyon opens RomM's EmulatorJS player](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts#L591-L648) there. If you can see the box but nothing happens, check whether the browser blocked the new tab. If the tab opens but can't reach RomM, check that you used an address your computer can open.
+Rent Anguna and watch for a new tab. [Halcyon opens RomM's EmulatorJS player](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts#L591-L648) there. If your browser blocks the new tab, try turning off **Carry & checkout** so the player opens right away. If the tab opens but can't reach RomM, check that you used an address your computer can open.
 
 Have a ton of games and only see a handful? The games department shares the floor with your movies. Turn on **Video games only** and each system gets its own aisles. You can switch it right back when you're done.
+
+## Quick Seerr checks
+
+- **403 while browsing?** Make sure the Seerr URL and full API key in `halcyon.env` are for the same instance. Keep the key out of screenshots.
+- **403 only on requests?** Make sure Halcyon can reach the Jellyfin server linked to Seerr. Check [Seerr's user list](https://docs.seerr.dev/using-seerr/users/adding-users/) for the Jellyfin account you're using in the store.
+- **Request stuck?** In Seerr, check the status under **Requests**, then review [**Settings → Services**](https://docs.seerr.dev/using-seerr/settings/services/).
+- **One movie missing?** If Seerr logs a missing TMDB ID during a scan, check that movie's metadata in Jellyfin.
 
 ## Using it on the TV
 
