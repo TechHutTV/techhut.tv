@@ -2,23 +2,23 @@
   "repositories": {
     "89luca89/distrobox": {
       "repository": "89luca89/distrobox",
-      "stars": 12956,
-      "fetchedAt": "2026-09-06T14:21:47.463Z"
+      "stars": 13403,
+      "fetchedAt": "2026-12-31T17:22:33.240Z"
     },
     "9001/copyparty": {
       "repository": "9001/copyparty",
-      "stars": 46532,
-      "fetchedAt": "2026-09-06T14:21:45.108Z"
+      "stars": 47816,
+      "fetchedAt": "2026-12-31T17:22:33.530Z"
     },
     "aandrew-me/tgpt": {
       "repository": "aandrew-me/tgpt",
-      "stars": 3255,
-      "fetchedAt": "2026-09-06T14:22:18.990Z"
+      "stars": 3319,
+      "fetchedAt": "2026-12-31T17:22:33.869Z"
     },
     "adguardteam/adguardhome": {
       "repository": "adguardteam/adguardhome",
-      "stars": 36717,
-      "fetchedAt": "2026-09-06T14:21:38.561Z"
+      "stars": 39696,
+      "fetchedAt": "2026-12-31T17:22:34.205Z"
     },
     "advplyr/audiobookshelf": {
       "repository": "advplyr/audiobookshelf",
@@ -27,228 +27,228 @@
     },
     "akhilrex/podgrab": {
       "repository": "akhilrex/podgrab",
-      "stars": 1992,
-      "fetchedAt": "2026-09-06T14:22:09.184Z"
+      "stars": 1991,
+      "fetchedAt": "2026-12-31T17:22:34.826Z"
     },
     "anarios/return-youtube-dislike": {
       "repository": "anarios/return-youtube-dislike",
-      "stars": 13733,
-      "fetchedAt": "2026-09-06T14:22:13.471Z"
+      "stars": 13904,
+      "fetchedAt": "2026-12-31T17:22:35.489Z"
     },
     "andresgongora/synth-shell": {
       "repository": "andresgongora/synth-shell",
-      "stars": 1133,
-      "fetchedAt": "2026-09-06T14:22:17.517Z"
+      "stars": 1134,
+      "fetchedAt": "2026-12-31T17:22:35.791Z"
     },
     "ansible/ansible": {
       "repository": "ansible/ansible",
-      "stars": 70597,
-      "fetchedAt": "2026-09-06T14:38:07.081Z"
+      "stars": 72252,
+      "fetchedAt": "2026-12-31T17:22:36.067Z"
     },
     "apache/httpd": {
       "repository": "apache/httpd",
-      "stars": 4054,
-      "fetchedAt": "2026-09-06T14:21:39.464Z"
+      "stars": 4056,
+      "fetchedAt": "2026-12-31T17:22:36.368Z"
     },
     "aristocratos/btop": {
       "repository": "aristocratos/btop",
-      "stars": 34423,
-      "fetchedAt": "2026-09-06T14:21:41.717Z"
+      "stars": 35921,
+      "fetchedAt": "2026-12-31T17:22:36.657Z"
     },
     "bookorbit/bookorbit": {
       "repository": "bookorbit/bookorbit",
-      "stars": 4129,
-      "fetchedAt": "2026-09-09T01:35:01.568Z"
+      "stars": 9262,
+      "fetchedAt": "2026-12-31T17:22:36.957Z"
     },
     "bottlesdevs/bottles": {
       "repository": "bottlesdevs/bottles",
-      "stars": 8784,
-      "fetchedAt": "2026-09-06T14:21:41.318Z"
+      "stars": 9191,
+      "fetchedAt": "2026-12-31T17:22:37.319Z"
     },
     "canonical/microcloud": {
       "repository": "canonical/microcloud",
-      "stars": 532,
-      "fetchedAt": "2026-09-06T14:22:01.699Z"
+      "stars": 554,
+      "fetchedAt": "2026-12-31T17:22:37.645Z"
     },
     "caprover/caprover": {
       "repository": "caprover/caprover",
-      "stars": 15155,
-      "fetchedAt": "2026-09-06T14:21:42.547Z"
+      "stars": 15224,
+      "fetchedAt": "2026-12-31T17:22:37.959Z"
     },
     "clooos/bubble-card": {
       "repository": "clooos/bubble-card",
-      "stars": 4554,
-      "fetchedAt": "2026-09-06T14:21:42.137Z"
+      "stars": 4835,
+      "fetchedAt": "2026-12-31T17:22:38.267Z"
     },
     "cloudreve/cloudreve": {
       "repository": "cloudreve/cloudreve",
-      "stars": 28672,
-      "fetchedAt": "2026-09-06T14:21:43.777Z"
+      "stars": 29140,
+      "fetchedAt": "2026-12-31T17:22:38.598Z"
     },
     "cockpit-project/cockpit": {
       "repository": "cockpit-project/cockpit",
-      "stars": 15038,
-      "fetchedAt": "2026-09-06T14:21:44.287Z"
+      "stars": 15622,
+      "fetchedAt": "2026-12-31T17:22:38.933Z"
     },
     "crosstalk-solutions/project-nomad": {
       "repository": "crosstalk-solutions/project-nomad",
-      "stars": 36529,
-      "fetchedAt": "2026-09-06T14:22:10.751Z"
+      "stars": 46455,
+      "fetchedAt": "2026-12-31T17:22:39.193Z"
     },
     "cubecoders/amp": {
       "repository": "cubecoders/amp",
-      "stars": 246,
-      "fetchedAt": "2026-09-06T14:47:23.751Z"
+      "stars": 253,
+      "fetchedAt": "2026-12-31T17:22:39.567Z"
     },
     "cyfershepard/jellystat": {
       "repository": "cyfershepard/jellystat",
-      "stars": 2459,
-      "fetchedAt": "2026-09-06T14:21:55.798Z"
+      "stars": 2520,
+      "fetchedAt": "2026-12-31T17:22:39.857Z"
     },
     "daya0576/beaverhabits": {
       "repository": "daya0576/beaverhabits",
-      "stars": 1834,
-      "fetchedAt": "2026-09-06T14:21:40.583Z"
+      "stars": 1911,
+      "fetchedAt": "2026-12-31T17:22:40.224Z"
     },
     "ddterm/gnome-shell-extension-ddterm": {
       "repository": "ddterm/gnome-shell-extension-ddterm",
-      "stars": 456,
-      "fetchedAt": "2026-09-06T14:21:46.438Z"
+      "stars": 475,
+      "fetchedAt": "2026-12-31T17:22:40.510Z"
     },
     "discourse/discourse": {
       "repository": "discourse/discourse",
-      "stars": 47790,
-      "fetchedAt": "2026-09-06T14:21:47.012Z"
+      "stars": 48248,
+      "fetchedAt": "2026-12-31T17:22:40.875Z"
     },
     "docker/compose": {
       "repository": "docker/compose",
-      "stars": 38120,
-      "fetchedAt": "2026-09-06T14:31:49.696Z"
+      "stars": 39681,
+      "fetchedAt": "2026-12-31T17:22:41.152Z"
     },
     "duplicati/duplicati": {
       "repository": "duplicati/duplicati",
-      "stars": 14971,
-      "fetchedAt": "2026-09-06T14:21:48.777Z"
+      "stars": 15391,
+      "fetchedAt": "2026-12-31T17:22:41.423Z"
     },
     "eugeny/tabby": {
       "repository": "eugeny/tabby",
-      "stars": 74357,
-      "fetchedAt": "2026-09-06T14:22:18.269Z"
+      "stars": 76031,
+      "fetchedAt": "2026-12-31T17:22:41.746Z"
     },
     "favonia/cloudflare-ddns": {
       "repository": "favonia/cloudflare-ddns",
-      "stars": 2981,
-      "fetchedAt": "2026-11-20T17:03:43.576Z"
+      "stars": 3034,
+      "fetchedAt": "2026-12-31T17:22:42.052Z"
     },
     "files-community/files": {
       "repository": "files-community/files",
-      "stars": 44908,
-      "fetchedAt": "2026-09-06T14:21:50.022Z"
+      "stars": 47641,
+      "fetchedAt": "2026-12-31T17:22:42.371Z"
     },
     "finsys/dockhand": {
       "repository": "finsys/dockhand",
-      "stars": 6027,
-      "fetchedAt": "2026-09-06T14:21:48.384Z"
+      "stars": 7596,
+      "fetchedAt": "2026-12-31T17:22:42.687Z"
     },
     "foundry376/mailspring": {
       "repository": "foundry376/mailspring",
-      "stars": 17775,
-      "fetchedAt": "2026-09-06T14:21:59.747Z"
+      "stars": 18163,
+      "fetchedAt": "2026-12-31T17:22:43.013Z"
     },
     "getumbrel/umbrel": {
       "repository": "getumbrel/umbrel",
-      "stars": 11897,
-      "fetchedAt": "2026-09-06T14:22:19.924Z"
+      "stars": 12788,
+      "fetchedAt": "2026-12-31T17:22:43.293Z"
     },
     "ghostty-org/ghostty": {
       "repository": "ghostty-org/ghostty",
-      "stars": 60769,
-      "fetchedAt": "2026-09-06T14:21:50.842Z"
+      "stars": 65626,
+      "fetchedAt": "2026-12-31T17:22:43.647Z"
     },
     "git/git": {
       "repository": "git/git",
-      "stars": 63019,
-      "fetchedAt": "2026-09-06T14:21:51.353Z"
+      "stars": 65051,
+      "fetchedAt": "2026-12-31T17:22:43.980Z"
     },
     "glanceapp/glance": {
       "repository": "glanceapp/glance",
-      "stars": 36882,
-      "fetchedAt": "2026-09-06T14:21:51.864Z"
+      "stars": 38891,
+      "fetchedAt": "2026-12-31T17:22:44.303Z"
     },
     "grafana/grafana": {
       "repository": "grafana/grafana",
-      "stars": 76631,
-      "fetchedAt": "2026-09-06T14:38:14.840Z"
+      "stars": 78671,
+      "fetchedAt": "2026-12-31T17:22:44.604Z"
     },
     "henrygd/beszel": {
       "repository": "henrygd/beszel",
-      "stars": 25115,
-      "fetchedAt": "2026-09-06T14:38:15.128Z"
+      "stars": 28604,
+      "fetchedAt": "2026-12-31T17:22:44.912Z"
     },
     "homarr-labs/homarr": {
       "repository": "homarr-labs/homarr",
-      "stars": 4662,
-      "fetchedAt": "2026-09-06T14:21:53.402Z"
+      "stars": 5651,
+      "fetchedAt": "2026-12-31T17:22:45.180Z"
     },
     "home-assistant/core": {
       "repository": "home-assistant/core",
-      "stars": 90280,
-      "fetchedAt": "2026-09-06T14:38:15.822Z"
+      "stars": 93485,
+      "fetchedAt": "2026-12-31T17:22:45.466Z"
     },
     "home-sweet-gnome/dash-to-panel": {
       "repository": "home-sweet-gnome/dash-to-panel",
-      "stars": 4434,
-      "fetchedAt": "2026-09-06T14:21:45.617Z"
+      "stars": 4503,
+      "fetchedAt": "2026-12-31T17:22:45.777Z"
     },
     "icedman/search-light": {
       "repository": "icedman/search-light",
-      "stars": 677,
-      "fetchedAt": "2026-09-06T14:22:14.186Z"
+      "stars": 694,
+      "fetchedAt": "2026-12-31T17:22:46.052Z"
     },
     "icewhaletech/casaos": {
       "repository": "icewhaletech/casaos",
-      "stars": 37204,
-      "fetchedAt": "2026-09-06T14:21:43.262Z"
+      "stars": 37952,
+      "fetchedAt": "2026-12-31T17:22:46.361Z"
     },
     "immich-app/immich": {
       "repository": "immich-app/immich",
-      "stars": 113510,
-      "fetchedAt": "2026-09-06T14:21:54.428Z"
+      "stars": 124940,
+      "fetchedAt": "2026-12-31T17:22:46.670Z"
     },
     "influxdata/influxdb": {
       "repository": "influxdata/influxdb",
-      "stars": 31733,
-      "fetchedAt": "2026-09-06T14:21:54.941Z"
+      "stars": 31923,
+      "fetchedAt": "2026-12-31T17:22:46.998Z"
     },
     "jellyfin/jellyfin": {
       "repository": "jellyfin/jellyfin",
-      "stars": 56579,
-      "fetchedAt": "2026-09-06T14:21:55.449Z"
+      "stars": 61182,
+      "fetchedAt": "2026-12-31T17:22:47.286Z"
     },
     "k3s-io/k3s": {
       "repository": "k3s-io/k3s",
-      "stars": 33893,
-      "fetchedAt": "2026-09-06T14:21:56.781Z"
+      "stars": 34869,
+      "fetchedAt": "2026-12-31T17:22:47.599Z"
     },
     "kde/kdenlive": {
       "repository": "kde/kdenlive",
-      "stars": 5616,
-      "fetchedAt": "2026-09-06T14:39:54.521Z"
+      "stars": 6460,
+      "fetchedAt": "2026-12-31T17:22:47.905Z"
     },
     "kiwix/kiwix-tools": {
       "repository": "kiwix/kiwix-tools",
-      "stars": 943,
-      "fetchedAt": "2026-09-06T14:21:57.274Z"
+      "stars": 1056,
+      "fetchedAt": "2026-12-31T17:22:48.241Z"
     },
     "krispycamel4u/sysmontask": {
       "repository": "krispycamel4u/sysmontask",
-      "stars": 740,
-      "fetchedAt": "2026-09-06T14:22:17.871Z"
+      "stars": 743,
+      "fetchedAt": "2026-12-31T17:22:48.545Z"
     },
     "lidarr/lidarr": {
       "repository": "lidarr/lidarr",
-      "stars": 5835,
-      "fetchedAt": "2026-11-20T16:30:50.270Z"
+      "stars": 5935,
+      "fetchedAt": "2026-12-31T17:22:48.858Z"
     },
     "lizardbyte/sunshine": {
       "repository": "lizardbyte/sunshine",
@@ -257,213 +257,213 @@
     },
     "lm-sensors/lm-sensors": {
       "repository": "lm-sensors/lm-sensors",
-      "stars": 1152,
-      "fetchedAt": "2026-09-06T14:21:58.462Z"
+      "stars": 1171,
+      "fetchedAt": "2026-12-31T17:22:49.339Z"
     },
     "lostdesign/linked": {
       "repository": "lostdesign/linked",
-      "stars": 1018,
-      "fetchedAt": "2026-09-06T14:21:58.064Z"
+      "stars": 1026,
+      "fetchedAt": "2026-12-31T17:22:49.756Z"
     },
     "lsd-rs/lsd": {
       "repository": "lsd-rs/lsd",
-      "stars": 16216,
-      "fetchedAt": "2026-09-06T14:38:20.024Z"
+      "stars": 16428,
+      "fetchedAt": "2026-12-31T17:22:50.093Z"
     },
     "marktext/marktext": {
       "repository": "marktext/marktext",
-      "stars": 61078,
-      "fetchedAt": "2026-09-06T14:22:00.157Z"
+      "stars": 65503,
+      "fetchedAt": "2026-12-31T17:22:50.422Z"
     },
     "material-shell/material-shell": {
       "repository": "material-shell/material-shell",
-      "stars": 7249,
-      "fetchedAt": "2026-09-06T14:22:00.667Z"
+      "stars": 7243,
+      "fetchedAt": "2026-12-31T17:22:50.761Z"
     },
     "microsoft/powertoys": {
       "repository": "microsoft/powertoys",
-      "stars": 138446,
-      "fetchedAt": "2026-09-06T14:22:02.413Z"
+      "stars": 143349,
+      "fetchedAt": "2026-12-31T17:22:51.096Z"
     },
     "microsoft/wsl": {
       "repository": "microsoft/wsl",
-      "stars": 33623,
-      "fetchedAt": "2026-09-06T14:22:21.594Z"
+      "stars": 34769,
+      "fetchedAt": "2026-12-31T17:22:51.410Z"
     },
     "moonlight-stream/moonlight-qt": {
       "repository": "moonlight-stream/moonlight-qt",
-      "stars": 18549,
-      "fetchedAt": "2026-09-06T14:22:02.820Z"
+      "stars": 20637,
+      "fetchedAt": "2026-12-31T17:22:51.697Z"
     },
     "morpheus65535/bazarr": {
       "repository": "morpheus65535/bazarr",
-      "stars": 4432,
-      "fetchedAt": "2026-11-20T16:30:54.352Z"
+      "stars": 4543,
+      "fetchedAt": "2026-12-31T17:22:52.052Z"
     },
     "mrvladus/errands": {
       "repository": "mrvladus/errands",
-      "stars": 521,
-      "fetchedAt": "2026-09-06T14:21:49.513Z"
+      "stars": 541,
+      "fetchedAt": "2026-12-31T17:22:52.373Z"
     },
     "muriloventuroso/easyssh": {
       "repository": "muriloventuroso/easyssh",
-      "stars": 552,
-      "fetchedAt": "2026-09-06T14:21:49.122Z"
+      "stars": 553,
+      "fetchedAt": "2026-12-31T17:22:52.817Z"
     },
     "mvo5/synaptic": {
       "repository": "mvo5/synaptic",
-      "stars": 244,
-      "fetchedAt": "2026-09-06T14:22:17.173Z"
+      "stars": 261,
+      "fetchedAt": "2026-12-31T17:22:53.112Z"
     },
     "n8n-io/n8n": {
       "repository": "n8n-io/n8n",
-      "stars": 203522,
-      "fetchedAt": "2026-09-06T14:38:22.997Z"
+      "stars": 216134,
+      "fetchedAt": "2026-12-31T17:22:53.430Z"
     },
     "navidrome/navidrome": {
       "repository": "navidrome/navidrome",
-      "stars": 23371,
-      "fetchedAt": "2026-09-06T14:38:23.245Z"
+      "stars": 25692,
+      "fetchedAt": "2026-12-31T17:22:53.743Z"
     },
     "netbirdio/netbird": {
       "repository": "netbirdio/netbird",
-      "stars": 28948,
-      "fetchedAt": "2026-09-06T14:22:04.037Z"
+      "stars": 32460,
+      "fetchedAt": "2026-12-31T17:22:54.049Z"
     },
     "networkupstools/nut": {
       "repository": "networkupstools/nut",
-      "stars": 4325,
-      "fetchedAt": "2026-09-06T14:22:04.461Z"
+      "stars": 4581,
+      "fetchedAt": "2026-12-31T17:22:54.376Z"
     },
     "nextcloud/server": {
       "repository": "nextcloud/server",
-      "stars": 36737,
-      "fetchedAt": "2026-09-06T14:38:24.226Z"
+      "stars": 38120,
+      "fetchedAt": "2026-12-31T17:22:54.703Z"
     },
     "nginxproxymanager/nginx-proxy-manager": {
       "repository": "nginxproxymanager/nginx-proxy-manager",
-      "stars": 34077,
-      "fetchedAt": "2026-09-06T14:22:05.444Z"
+      "stars": 35140,
+      "fetchedAt": "2026-12-31T17:22:54.980Z"
     },
     "nicotsx/zerobyte": {
       "repository": "nicotsx/zerobyte",
-      "stars": 6904,
-      "fetchedAt": "2026-09-06T14:22:22.905Z"
+      "stars": 7584,
+      "fetchedAt": "2026-12-31T17:22:55.288Z"
     },
     "nlnetlabs/unbound": {
       "repository": "nlnetlabs/unbound",
-      "stars": 4855,
-      "fetchedAt": "2026-09-06T14:22:20.318Z"
+      "stars": 5210,
+      "fetchedAt": "2026-12-31T17:22:55.630Z"
     },
     "nzbgetcom/nzbget": {
       "repository": "nzbgetcom/nzbget",
-      "stars": 795,
-      "fetchedAt": "2026-11-20T16:30:58.769Z"
+      "stars": 812,
+      "fetchedAt": "2026-12-31T17:22:55.943Z"
     },
     "octoprint/octoprint": {
       "repository": "octoprint/octoprint",
-      "stars": 9086,
-      "fetchedAt": "2026-09-06T14:22:05.896Z"
+      "stars": 9287,
+      "fetchedAt": "2026-12-31T17:22:56.256Z"
     },
     "ollama/ollama": {
       "repository": "ollama/ollama",
-      "stars": 180272,
-      "fetchedAt": "2026-09-06T14:22:06.313Z"
+      "stars": 192039,
+      "fetchedAt": "2026-12-31T17:22:56.561Z"
     },
     "onlyoffice/communityserver": {
       "repository": "onlyoffice/communityserver",
-      "stars": 3164,
-      "fetchedAt": "2026-09-06T14:22:07.163Z"
+      "stars": 3197,
+      "fetchedAt": "2026-12-31T17:22:56.875Z"
     },
     "onlyoffice/desktopeditors": {
       "repository": "onlyoffice/desktopeditors",
-      "stars": 5346,
-      "fetchedAt": "2026-09-06T14:22:06.736Z"
+      "stars": 6105,
+      "fetchedAt": "2026-12-31T17:22:57.164Z"
     },
     "open-webui/open-webui": {
       "repository": "open-webui/open-webui",
-      "stars": 151102,
-      "fetchedAt": "2026-09-06T14:38:26.475Z"
+      "stars": 162603,
+      "fetchedAt": "2026-12-31T17:22:57.448Z"
     },
     "openai/whisper": {
       "repository": "openai/whisper",
-      "stars": 108584,
-      "fetchedAt": "2026-09-06T14:38:26.789Z"
+      "stars": 117127,
+      "fetchedAt": "2026-12-31T17:22:57.747Z"
     },
     "opencloud-eu/opencloud": {
       "repository": "opencloud-eu/opencloud",
-      "stars": 5915,
-      "fetchedAt": "2026-09-08T18:36:24.000Z"
+      "stars": 6678,
+      "fetchedAt": "2026-12-31T17:22:58.015Z"
     },
     "passteque/gluetun": {
       "repository": "passteque/gluetun",
-      "stars": 15410,
-      "fetchedAt": "2026-09-06T14:21:52.473Z"
+      "stars": 16585,
+      "fetchedAt": "2026-12-31T17:22:58.276Z"
     },
     "pi-hole/pi-hole": {
       "repository": "pi-hole/pi-hole",
-      "stars": 60775,
-      "fetchedAt": "2026-09-06T14:22:07.996Z"
+      "stars": 63196,
+      "fetchedAt": "2026-12-31T17:22:58.593Z"
     },
     "plausible/analytics": {
       "repository": "plausible/analytics",
-      "stars": 28902,
-      "fetchedAt": "2026-09-06T14:22:08.398Z"
+      "stars": 30278,
+      "fetchedAt": "2026-12-31T17:22:58.887Z"
     },
     "plexinc/pms-docker": {
       "repository": "plexinc/pms-docker",
-      "stars": 4025,
-      "fetchedAt": "2026-09-06T14:40:43.680Z"
+      "stars": 4055,
+      "fetchedAt": "2026-12-31T17:22:59.240Z"
     },
     "pocket-id/pocket-id": {
       "repository": "pocket-id/pocket-id",
-      "stars": 9116,
-      "fetchedAt": "2026-09-06T14:22:08.812Z"
+      "stars": 11408,
+      "fetchedAt": "2026-12-31T17:22:59.510Z"
     },
     "podman-container-tools/podman": {
       "repository": "podman-container-tools/podman",
-      "stars": 32789,
-      "fetchedAt": "2026-09-06T14:22:09.888Z"
+      "stars": 33644,
+      "fetchedAt": "2026-12-31T17:22:59.816Z"
     },
     "portainer/portainer": {
       "repository": "portainer/portainer",
-      "stars": 38443,
-      "fetchedAt": "2026-09-06T14:22:10.324Z"
+      "stars": 39087,
+      "fetchedAt": "2026-12-31T17:23:00.129Z"
     },
     "prateekmedia/appimagepool": {
       "repository": "prateekmedia/appimagepool",
-      "stars": 722,
-      "fetchedAt": "2026-09-06T14:21:39.827Z"
+      "stars": 735,
+      "fetchedAt": "2026-12-31T17:23:00.430Z"
     },
     "prometheus/prometheus": {
       "repository": "prometheus/prometheus",
-      "stars": 65967,
-      "fetchedAt": "2026-09-06T14:22:11.184Z"
+      "stars": 68578,
+      "fetchedAt": "2026-12-31T17:23:00.777Z"
     },
     "prowlarr/prowlarr": {
       "repository": "prowlarr/prowlarr",
-      "stars": 7156,
-      "fetchedAt": "2026-09-06T14:22:11.812Z"
+      "stars": 7857,
+      "fetchedAt": "2026-12-31T17:23:01.051Z"
     },
     "qbittorrent/qbittorrent": {
       "repository": "qbittorrent/qbittorrent",
-      "stars": 39947,
-      "fetchedAt": "2026-09-06T14:22:12.247Z"
+      "stars": 43319,
+      "fetchedAt": "2026-12-31T17:23:01.360Z"
     },
     "radarr/radarr": {
       "repository": "radarr/radarr",
-      "stars": 14285,
-      "fetchedAt": "2026-09-06T14:22:12.680Z"
+      "stars": 15113,
+      "fetchedAt": "2026-12-31T17:23:01.635Z"
     },
     "ransome1/sleek": {
       "repository": "ransome1/sleek",
-      "stars": 2031,
-      "fetchedAt": "2026-09-06T14:22:14.991Z"
+      "stars": 2073,
+      "fetchedAt": "2026-12-31T17:23:01.969Z"
     },
     "retropie/retropie-setup": {
       "repository": "retropie/retropie-setup",
-      "stars": 10415,
-      "fetchedAt": "2026-09-06T14:22:13.109Z"
+      "stars": 10469,
+      "fetchedAt": "2026-12-31T17:23:02.293Z"
     },
     "rmcrackan/libation": {
       "repository": "rmcrackan/libation",
@@ -472,83 +472,88 @@
     },
     "rospogrigio/localtuya": {
       "repository": "rospogrigio/localtuya",
-      "stars": 3964,
-      "fetchedAt": "2026-09-06T14:21:58.933Z"
+      "stars": 4064,
+      "fetchedAt": "2026-12-31T17:23:02.904Z"
     },
     "rustdesk/rustdesk": {
       "repository": "rustdesk/rustdesk",
-      "stars": 122746,
-      "fetchedAt": "2026-09-06T14:38:31.174Z"
+      "stars": 138902,
+      "fetchedAt": "2026-12-31T17:23:03.307Z"
     },
     "seerr-team/seerr": {
       "repository": "seerr-team/seerr",
-      "stars": 12490,
-      "fetchedAt": "2026-09-06T14:22:14.597Z"
+      "stars": 13695,
+      "fetchedAt": "2026-12-31T17:23:03.594Z"
     },
     "sonarr/sonarr": {
       "repository": "sonarr/sonarr",
-      "stars": 15376,
-      "fetchedAt": "2026-09-06T14:22:15.403Z"
+      "stars": 18328,
+      "fetchedAt": "2026-12-31T17:23:03.902Z"
     },
     "sonnyp/tangram": {
       "repository": "sonnyp/tangram",
-      "stars": 1000,
-      "fetchedAt": "2026-09-06T14:22:18.636Z"
+      "stars": 1021,
+      "fetchedAt": "2026-12-31T17:23:04.264Z"
     },
     "super-productivity/super-productivity": {
       "repository": "super-productivity/super-productivity",
-      "stars": 21833,
-      "fetchedAt": "2026-09-06T14:22:16.467Z"
+      "stars": 25070,
+      "fetchedAt": "2026-12-31T17:23:04.585Z"
     },
     "swordfish90/cool-retro-term": {
       "repository": "swordfish90/cool-retro-term",
-      "stars": 25981,
-      "fetchedAt": "2026-09-06T14:21:44.657Z"
+      "stars": 26655,
+      "fetchedAt": "2026-12-31T17:23:04.873Z"
     },
     "talinx/jp2a": {
       "repository": "talinx/jp2a",
-      "stars": 101,
-      "fetchedAt": "2026-09-06T14:21:56.268Z"
+      "stars": 107,
+      "fetchedAt": "2026-12-31T17:23:05.180Z"
+    },
+    "technitiumsoftware/dnsserver": {
+      "repository": "technitiumsoftware/dnsserver",
+      "stars": 10727,
+      "fetchedAt": "2026-12-31T17:23:05.498Z"
     },
     "ulauncher/ulauncher": {
       "repository": "ulauncher/ulauncher",
-      "stars": 4508,
-      "fetchedAt": "2026-09-06T14:22:19.437Z"
+      "stars": 4547,
+      "fetchedAt": "2026-12-31T17:23:05.803Z"
     },
     "usememos/memos": {
       "repository": "usememos/memos",
-      "stars": 62793,
-      "fetchedAt": "2026-09-06T14:38:33.389Z"
+      "stars": 65407,
+      "fetchedAt": "2026-12-31T17:23:06.076Z"
     },
     "ventoy/ventoy": {
       "repository": "ventoy/ventoy",
-      "stars": 79167,
-      "fetchedAt": "2026-09-06T14:22:20.677Z"
+      "stars": 82767,
+      "fetchedAt": "2026-12-31T17:23:06.348Z"
     },
     "volitank/nala": {
       "repository": "volitank/nala",
-      "stars": 1891,
-      "fetchedAt": "2026-09-06T14:39:54.883Z"
+      "stars": 1930,
+      "fetchedAt": "2026-12-31T17:23:06.622Z"
     },
     "yang991178/fluent-reader": {
       "repository": "yang991178/fluent-reader",
-      "stars": 9648,
-      "fetchedAt": "2026-09-06T14:21:50.378Z"
+      "stars": 9853,
+      "fetchedAt": "2026-12-31T17:23:06.943Z"
     },
     "yorukot/superfile": {
       "repository": "yorukot/superfile",
-      "stars": 23110,
-      "fetchedAt": "2026-09-06T14:22:16.820Z"
+      "stars": 24311,
+      "fetchedAt": "2026-12-31T17:23:07.256Z"
     },
     "zelikos/davincibox": {
       "repository": "zelikos/davincibox",
-      "stars": 980,
-      "fetchedAt": "2026-09-06T14:21:45.963Z"
+      "stars": 1065,
+      "fetchedAt": "2026-12-31T17:23:07.525Z"
     },
     "zen-browser/desktop": {
       "repository": "zen-browser/desktop",
-      "stars": 44283,
-      "fetchedAt": "2026-09-06T14:22:22.530Z"
+      "stars": 46688,
+      "fetchedAt": "2026-12-31T17:23:07.833Z"
     }
   }
 }
