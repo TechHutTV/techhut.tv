@@ -1,0 +1,50 @@
+{
+  "summary": "Halcyon Video turns your movie and TV libraries into a virtual rental store you can walk through in a browser.",
+  "overview": "Connect Jellyfin, Plex or Emby to stock the shelves with your collection. You can flip a case over to read the synopsis, look up a title at the counter and play it with your media server account. The browser draws the store, so a Docker host can serve the page without rendering the aisles. Connecting RomM adds a games department with boxes sorted by console.",
+  "kind": "Self-hosted",
+  "platforms": [
+    "Docker",
+    "Linux",
+    "macOS",
+    "Windows",
+    "Web browser"
+  ],
+  "license": {
+    "name": "GPL-3.0",
+    "type": "Open source",
+    "url": "https://github.com/halcyon-video/halcyon-video/blob/master/LICENSE"
+  },
+  "links": [
+    {
+      "label": "Try the store",
+      "url": "https://halcyon-video.github.io/halcyon-video/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/halcyon-video/halcyon-video"
+    },
+    {
+      "label": "Docker image",
+      "url": "https://github.com/halcyon-video/halcyon-video/pkgs/container/halcyon-video"
+    }
+  ],
+  "features": [
+    "Custom storefronts and VHS or DVD cases",
+    "Keyboard, gamepad and touch controls",
+    "Jellyfin, Plex and Emby playback",
+    "Movie requests through Seerr",
+    "RomM and EmulationStation game shelves"
+  ],
+  "sources": [
+    "https://github.com/halcyon-video/halcyon-video#readme",
+    "https://github.com/halcyon-video/halcyon-video/blob/master/LICENSE",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/docker-compose.yml",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/public/user-assets/README.md",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/operator-defaults.ts",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/tools/seerr-user-auth.mjs",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/streaming-catalog.ts",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts",
+    "https://github.com/rommapp/romm/blob/5.5.2/backend/endpoints/responses/base.py",
+    "https://github.com/halcyon-video/halcyon-video/releases/tag/v0.30.0"
+  ]
+}

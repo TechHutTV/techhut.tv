@@ -522,7 +522,9 @@
       "/ultimate-home-server-part-2-jellyfin",
       "/ultimate-home-server-part-3-arr-stack",
       "/ultimate-home-server-part-4-ssl-certificates",
-      "/pocket-id-v3-immich"
+      "/pocket-id-v3-immich",
+      "/romm-retro-gaming-server",
+      "/halcyon-video-self-hosted-video-store"
     ],
     "icon": "/app-icons/docker.png",
     "videos": [
@@ -850,6 +852,19 @@
     }
   },
   {
+    "id": "halcyon-video",
+    "name": "Halcyon Video",
+    "category": "Media",
+    "description": "Browse Jellyfin, Plex or Emby in a 3D video rental store and put your RomM games on the shelves.",
+    "coverage": [
+      "/halcyon-video-self-hosted-video-store"
+    ],
+    "icon": "/app-icons/halcyon-video.png",
+    "details": {
+      "href": "/apps/halcyon-video"
+    }
+  },
+  {
     "id": "homarr",
     "name": "Homarr",
     "category": "Server Management",
@@ -951,7 +966,8 @@
     "description": "Organize and stream your own movies, shows and music.",
     "coverage": [
       "/ultimate-home-server-part-2-jellyfin",
-      "/ultimate-home-server-part-4-ssl-certificates"
+      "/ultimate-home-server-part-4-ssl-certificates",
+      "/halcyon-video-self-hosted-video-store"
     ],
     "videos": [
       {
@@ -2102,6 +2118,20 @@
     }
   },
   {
+    "id": "romm",
+    "name": "RomM",
+    "category": "Gaming & Compatibility",
+    "description": "Organize your ROM collection by console, play supported games in a browser and keep saves on your server.",
+    "coverage": [
+      "/romm-retro-gaming-server",
+      "/halcyon-video-self-hosted-video-store"
+    ],
+    "icon": "/app-icons/romm.png",
+    "details": {
+      "href": "/apps/romm"
+    }
+  },
+  {
     "id": "rustdesk",
     "name": "RustDesk",
     "category": "Desktop",
@@ -2163,7 +2193,8 @@
     "description": "Manage media requests and migrate an existing Overseerr installation.",
     "coverage": [
       "/seerr-overseerr-migration",
-      "/ultimate-home-server-part-3-arr-stack"
+      "/ultimate-home-server-part-3-arr-stack",
+      "/halcyon-video-self-hosted-video-store"
     ],
     "icon": "/app-icons/seerr.png",
     "videos": [

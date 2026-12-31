@@ -1297,5 +1297,24 @@
     "licenseSource": "https://github.com/selfhst/icons/blob/4798f7b385ce4d9b18520e4f2091635be6370bc4/LICENSE",
     "changes": "None",
     "sha256": "b0ac6d9e3f724b4540fb4c291440e4de687dab11a6e1971723e6eb62b71f7358"
+  },
+  {
+    "app": "halcyon-video",
+    "source": "https://raw.githubusercontent.com/halcyon-video/halcyon-video/6f537861ea1cb6400b9d598d96fb0aa6a29f2312/src-tauri/icons/icon.png",
+    "repository": "https://github.com/halcyon-video/halcyon-video",
+    "provenance": "Desktop app icon from Halcyon Video v0.34.1.",
+    "license": "GPL-3.0 (upstream project). Halcyon Video branding belongs to the project.",
+    "licenseSource": "https://github.com/halcyon-video/halcyon-video/blob/6f537861ea1cb6400b9d598d96fb0aa6a29f2312/LICENSE",
+    "changes": "None",
+    "sha256": "55bb26620af2b0a43cc586baa7969baec2e4eaeff305c0fff7bc66b8e1ed1a23"
+  },
+  {
+    "app": "romm",
+    "source": "https://raw.githubusercontent.com/selfhst/icons/4798f7b385ce4d9b18520e4f2091635be6370bc4/png/romm.png",
+    "repository": "https://github.com/selfhst/icons",
+    "license": "CC-BY-4.0",
+    "licenseSource": "https://github.com/selfhst/icons/blob/4798f7b385ce4d9b18520e4f2091635be6370bc4/LICENSE",
+    "changes": "None",
+    "sha256": "8b45842445e02010404e40088176121131cb50215e86156ddf21e595b42a3027"
   }
 ]

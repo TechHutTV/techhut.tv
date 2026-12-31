@@ -422,6 +422,17 @@
       "https://api.github.com/repos/grafana/grafana"
     ]
   },
+  "halcyon-video": {
+    "repository": "halcyon-video/halcyon-video",
+    "label": "Halcyon Video",
+    "link": "https://github.com/halcyon-video/halcyon-video",
+    "reason": "The project publishes Halcyon Video's store source, releases and Docker image from this repository.",
+    "sources": [
+      "https://github.com/halcyon-video/halcyon-video#readme",
+      "https://github.com/halcyon-video/halcyon-video/pkgs/container/halcyon-video",
+      "https://api.github.com/repos/halcyon-video/halcyon-video"
+    ]
+  },
   "homarr": {
     "repository": "homarr-labs/homarr",
     "label": "Homarr",
@@ -987,6 +998,17 @@
     "sources": [
       "https://github.com/Anarios/return-youtube-dislike",
       "https://api.github.com/repos/Anarios/return-youtube-dislike"
+    ]
+  },
+  "romm": {
+    "repository": "rommapp/romm",
+    "label": "RomM",
+    "link": "https://github.com/rommapp/romm",
+    "reason": "RomM's site links to this repository for the server and web interface used in the Docker installation.",
+    "sources": [
+      "https://romm.app/",
+      "https://github.com/rommapp/romm#readme",
+      "https://api.github.com/repos/rommapp/romm"
     ]
   },
   "rustdesk": {
