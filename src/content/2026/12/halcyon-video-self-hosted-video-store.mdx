@@ -1,9 +1,9 @@
 export const title = "Turn your Jellyfin library into a '90s video store with Halcyon Video"
-export const description = "Run Halcyon Video on Unraid or Docker, put your Jellyfin movies on VHS shelves and add a video game department where you can rent and play games from RomM."
+export const description = "Turn Jellyfin into a '90s video store with Halcyon Video and Docker Compose. Put your logo on the sign, request movies through Seerr and rent games from RomM."
 export const date = "2026-12-30T13:00:00-08:00"
 export const authors = ["Brandon Hopkins"]
 export const categories = ["Guides"]
-export const tags = ["Jellyfin", "Self-Host", "Docker", "Homelab", "Unraid", "Gaming"]
+export const tags = ["Jellyfin", "Self-Host", "Docker", "Homelab", "Gaming", "Seerr"]
 export const cover = "/docs-static/img/2026/12/halcyon-video-self-hosted-video-store/cover.jpg"
 
 I have a solution for those of you who spend 45 minutes scrolling through Jellyfin trying to figure out what to watch. Now you can spend that same 45 minutes walking around a video store.
@@ -20,41 +20,26 @@ Open the [public store](https://halcyon-video.github.io/halcyon-video/) on your 
 
 Those streaming titles will send you over to the service that carries the movie. I want to hit Play and watch the copy I already have on my server. For that you can use Jellyfin, Plex or Emby.
 
-You can [run Halcyon locally](https://github.com/halcyon-video/halcyon-video#local-launchers) on Windows, macOS or Linux. I'd do that on a dedicated home theater PC if I wanted to open local files in mpv. For a house full of devices, I'd put one Docker container on Unraid and open it from whatever computer I'm using.
+You can [run Halcyon locally](https://github.com/halcyon-video/halcyon-video#local-launchers) on Windows, macOS or Linux. I'd do that on a dedicated home theater PC if I wanted to open local files in mpv. For a house full of devices, I'd run one container on the server and open the store from whatever computer I'm using.
 
 Your browser draws the store. Jellyfin still handles the movies and any transcoding, so you can leave your media shares and GPU settings alone. If you followed [part two of my home server series](/ultimate-home-server-part-2-jellyfin), you can even leave Jellyfin on the Proxmox VM and run Halcyon on another machine.
 
-## Install Halcyon on Unraid
-
-The [published Docker image](https://github.com/halcyon-video/halcyon-video/pkgs/container/halcyon-video) for [version 0.34.1](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.34.1) works for the movie shelves. If you already have RomM 5.5.2 and want the games too, [build the image below](#build-halcyon-for-romm-552) first and use that tag for the repository. If you're using Compose, [skip down to the YAML](#install-with-docker-compose).
-
-In Unraid, go to **Docker → Add Container**. Start with a blank template. Use **Advanced View** if you don't see the WebUI field.
-
-| Field | Value |
-| --- | --- |
-| Name | `halcyon-video` |
-| Repository | `ghcr.io/halcyon-video/halcyon-video:0.34.1` |
-| Network Type | `Bridge` |
-| Privileged | Off |
-| WebUI | `http://[IP]:[PORT:1420]` |
-
-Click **Add another Path, Port, Variable, Label or Device**, choose **Port** and give it a name like `Web`. Set both the container and host ports to `1420`, choose TCP and add it.
-
-You can also add a **Variable** with `HALCYON_JELLYFIN_URL` as the key and the address you use to open Jellyfin as the value. For example, `http://192.168.1.100:8096`. It just fills in the address for you. Everybody still signs in with their own account.
-
-Click **Apply**, wait for the download to finish and turn on **Autostart** in the Docker tab. Click the container icon and open **WebUI**. You're ready to [stock the store](#put-your-jellyfin-movies-on-the-shelves).
-
 ## Install with Docker Compose
 
-On a Linux server with [Docker Compose](/7-docker-basics-for-beginners), make a directory for Halcyon and open a new Compose file.
+I added Halcyon to the bottom of [my Servarr Compose file](https://github.com/TechHutTV/homelab/blob/main/media/compose.yaml). If you're following along with [part three of my home server series](/ultimate-home-server-part-3-arr-stack), check for `halcyon:` there first.
+
+To run Halcyon on its own, open a terminal on a server with [Docker Compose](/7-docker-basics-for-beginners) installed. If you're adding it to an existing stack, start in that stack's directory and skip the first two commands.
 
 ```bash
 mkdir -p ~/halcyon
 cd ~/halcyon
+mkdir -p user-assets/brand
+touch halcyon.env
+chmod 600 halcyon.env
 nano compose.yaml
 ```
 
-Change the Jellyfin address to yours. If you're using Plex or Emby, go ahead and leave out the `environment` section for now.
+I'm using the [published Docker image](https://github.com/halcyon-video/halcyon-video/pkgs/container/halcyon-video) for [version 0.34.1](https://github.com/halcyon-video/halcyon-video/releases/tag/v0.34.1). Jellyfin already has access to the movies. The one folder I'm mounting here is for our custom artwork. If you already have a `services:` section, put `halcyon:` under it alongside your other containers.
 
 ```yaml
 services:
@@ -64,31 +49,39 @@ services:
     init: true
     ports:
       - "1420:1420"
-    environment:
-      HALCYON_JELLYFIN_URL: http://192.168.1.100:8096
+    volumes:
+      - ./user-assets:/app/dist/user-assets:ro
+    env_file:
+      - ./halcyon.env
+    # environment:
+    #   HALCYON_JELLYFIN_URL: http://192.168.1.100:8096
 ```
 
-Save the file and start it up.
+You can leave the last two lines commented out and enter your Jellyfin address when you open the store. If you'd like to [fill it in for everybody](https://github.com/halcyon-video/halcyon-video/tree/v0.34.1#prefill-jellyfin-for-visitors-docker), uncomment both lines and use the URL you normally open in your browser. Everybody still signs in with their own account.
+
+We'll use `halcyon.env` for [Seerr](#request-a-movie-with-seerr) and [RomM](#add-your-romm-games). It can stay empty for now. My Servarr stack passes the main `.env` file to Gluetun, so I like keeping these keys separate. Keep `halcyon.env` out of Git and out of `user-assets`. Anything you put in that folder can be served to visitors.
+
+Save the file and run these commands from the directory containing your `compose.yaml`. Putting `halcyon` at the end of the command lets us start just the store, even if you've got a dozen other containers in there.
 
 ```bash
 docker compose config --quiet
-docker compose up -d
-docker compose ps
+docker compose up -d halcyon
+docker compose ps halcyon
 ```
 
-Open `http://192.168.1.100:1420` using the IP of the machine running Halcyon. If the IP works but the name of your NAS doesn't, add `HALCYON_ALLOWED_HOSTS` to the environment with the hostname you typed, like `tower.local`. Leave off the protocol and port. Run `docker compose up -d` again after making changes.
+Open `http://192.168.1.100:1420` using the IP of the machine running Halcyon. If the IP works but the hostname doesn't, make sure `environment:` is uncommented and add `HALCYON_ALLOWED_HOSTS` under it with the hostname you typed, like `media.home.arpa`. Leave off the protocol and port. Run `docker compose up -d halcyon` again after making changes.
 
 The project's [example Compose file](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/docker-compose.yml) builds from source and uses host networking for Remote Play. For regular browser playback, publishing that one port takes care of it.
 
 ## Put your Jellyfin movies on the shelves
 
-First open Jellyfin in another tab on the computer you're going to use. Whatever address works there is the one you want in Halcyon. If you type `localhost` on your laptop, you're asking the laptop where Jellyfin is. A Docker container name like `jellyfin` probably won't do you much good there either.
+Open Jellyfin in another tab on the computer you're going to use. Whatever address works there is the one you want in Halcyon. If you type `localhost` on your laptop, you're asking the laptop where Jellyfin is. A Docker container name like `jellyfin` probably won't do you much good there either.
 
 I like using my regular Jellyfin account so I can pick up the movie later in Jellyfin. If this is going on a shared TV and you want a separate watch history, open **Dashboard → Users** in Jellyfin and add a user with a password. Uncheck access to all libraries, select just the ones you want on the TV and save. You can [change that user's access](https://jellyfin.org/docs/general/server/users/adding-managing-users/) later as you add libraries.
 
 Back in Halcyon, look for **New Store Setup** on the computer at the counter.
 
-1. Set **Distributor** to **Jellyfin**. Check the address, including the port, and select **Connect**.
+1. Set **Distributor** to **Jellyfin**. Enter your server address, including the port, and select **Connect**.
 2. Pick your user or enter your Jellyfin username and password. Sign in.
 3. Select the libraries to put on the shelves. I'd start with Movies. You can add TV shows later under **Catalog → Store Libraries**.
 4. Continue through the streaming choices and select **Open the store**. You can leave the streaming services unchecked.
@@ -103,7 +96,20 @@ Keep the example HTTP setup on a trusted home network. If you're using [HTTPS fo
 
 ## Give the place a little personality
 
-Press `P` to open the system menu and go into Settings. Under **Store Brand**, change **Store name**. I'd go with TechHut Video. Check the sign out front, then take a look at the rental cases and the bag the next time you check out.
+I want TechHut Video on the sign out front. Press `P` to open the system menu and go into **Settings → Store Brand → Store name**. You can change the name there, but the fun part is putting your own logo on the building.
+
+Copy an SVG or a transparent PNG into `user-assets/brand` next to your Compose file. Name it `logo.svg` or `logo.png`. You can even set the store name with a single line in `brand.txt`. Here's what that folder would look like for mine.
+
+```text
+user-assets/
+└── brand/
+    ├── logo.png
+    └── brand.txt
+```
+
+With a PNG, Halcyon traces the outline using the transparent parts of the image. Leave a solid background on there and you'll end up with a rectangular sign. Reload the store and check **Store Brand → Dropped Logo** to see what it found. If you've selected a full brand pack, clear that selection first. The [single logo folder](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/public/user-assets/README.md#L134-L183) is `brand`, singular.
+
+Now take a look at the sign, the rental cases and the bag the next time you check out.
 
 Under **Store Look**, cycle through **Store Theme** to change the era. Open **Movie Cases → Media Format** and switch from DVD to VHS.
 
@@ -115,6 +121,36 @@ For the whole rental experience go to **Browsing & Rentals**, leave **Quick play
 
 I'd leave **Rental mode (real lockout)** off. I like the idea of walking up to the counter. Having to return a movie before I can rent another one is a part of this whole experience I'm fine leaving in the '90s.
 
+## Request a movie with Seerr
+
+Say you have the first and third movies in a trilogy. You get everybody settled in to watch the second one and that's the one you're missing. With [Seerr](/apps/seerr) hooked up, the clerk can point out that gap and take a request right there in the store.
+
+If you need to get Seerr running, I covered that in [the Servarr guide](/ultimate-home-server-part-3-arr-stack#seerr-for-requests-and-discovery). Connect Seerr to the same Jellyfin server you're using here and sign into Seerr once with your Jellyfin account. If you've already imported that user, you're good to go.
+
+In Seerr, go to [**Settings → General → API Key**](https://docs.seerr.dev/using-seerr/settings/general/#api-key) and copy the key. Run `nano halcyon.env` next to your Compose file and add these two lines. Use the address Halcyon can reach and paste the key after the second equals sign.
+
+```text
+HALCYON_SEERR_URL=http://192.168.1.100:5055
+HALCYON_SEERR_APIKEY=
+```
+
+If both containers are on the same Docker network, you can use `http://seerr:5055` with the service name from my stack. With the standalone Compose file above, use the server's LAN address. Save and apply the changes.
+
+```bash
+docker compose config --quiet
+docker compose up -d halcyon
+```
+
+Reload the store and ask the clerk for a recommendation. When she suggests a movie you don't have, pick **Request this title** for something you actually want. Open **Requests** in Seerr and check which user it came from. [Halcyon matches your Jellyfin account to a Seerr user](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/tools/seerr-user-auth.mjs#L33-L80), so that user's limits and approval settings still apply.
+
+If you get recommendations but requests fail, check that Halcyon can reach the Jellyfin address saved in Seerr. A Docker hostname like `jellyfin` might work from Seerr while Halcyon is on a different network.
+
+### Do I need a TMDB API key?
+
+I'd leave it blank with this setup. Halcyon can get streaming listings through Seerr and has a [built-in catalog](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/streaming-catalog.ts#L168-L203) if you have neither service configured. You can watch your own Jellyfin movies either way.
+
+One reason to connect directly to TMDB is to filter out rentals and purchases from the subscription shelves. **Settings → Connection → TMDB API Key** accepts a [v3 API key or a v4 API Read Access Token](https://developer.themoviedb.org/docs/authentication-application). If you enter one, Halcyon uses TMDB first for those listings. Seerr still handles your movie requests.
+
 ## Add your RomM games
 
 If you're starting with a folder full of ROMs, [set up RomM](/romm-retro-gaming-server) and [try playing a game first](/romm-retro-gaming-server#play-on-one-computer-and-pick-up-on-another). We'll use the same Game Boy Advance game, Anguna, from that setup. Leave RomM open and signed in.
@@ -125,7 +161,7 @@ Already have an [EmulationStation library](https://github.com/halcyon-video/halc
 
 There's a little issue here, even with our one game. [Halcyon 0.34.1 asks for 2,000 games](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts#L387-L420) at a time. [RomM 5.5.2 caps that at 1,000](https://github.com/rommapp/romm/blob/5.5.2/backend/endpoints/responses/base.py#L31-L39). RomM checks the number you're asking for before it looks at how many games you have. The request comes back with HTTP 422 and the shelves are empty.
 
-For these two versions, open the Unraid terminal or a shell on your Docker host and run the whole block. This makes a local copy of the Halcyon image with one change to the number of games it requests per page. You can leave your RomM server alone.
+For these two versions, open a terminal on your Docker host and run the whole block. This makes a local copy of the Halcyon image with one change to the number of games it requests per page. You can leave your RomM server alone.
 
 ```bash
 docker build -t halcyon-video:0.34.1-romm - <<'DOCKERFILE'
@@ -136,7 +172,7 @@ RUN grep -q '^const FULL_LIBRARY_PAGE = 2000;' src/romm.ts \
 DOCKERFILE
 ```
 
-Use `halcyon-video:0.34.1-romm` in the [Unraid **Repository** field](#install-halcyon-on-unraid) or on the [`image:` line in Compose](#install-with-docker-compose). If you already have the movie shelves working, you can change the image when you add the two variables below.
+Change the [`image:` line in Halcyon's Compose file](#install-with-docker-compose) to `image: halcyon-video:0.34.1-romm`. We'll apply that change when we add the two variables below.
 
 That tag only exists on the machine where you built it. If you delete the local image, run the build again. For newer releases, check [Halcyon's release notes](https://github.com/halcyon-video/halcyon-video/releases) before carrying this change over.
 
@@ -146,16 +182,19 @@ For a private store at home, you can set up one shared game catalog. Anybody who
 
 In RomM, open **Client API Tokens** in Settings (`/client-api-tokens`) and name a [new token](https://docs.romm.app/latest/developers/client-api-tokens/) `Halcyon`. Check the permissions before you create it. RomM 5.5.2 starts with [all your permissions selected](https://github.com/rommapp/romm/blob/5.5.2/frontend/src/components/Settings/CreateClientTokenDialog.vue#L184-L189). Leave just `platforms.read` and `roms.read` checked. Create the token and choose **Copy token**.
 
-In Unraid, edit the Halcyon container. Add `HALCYON_ROMM_URL` as a variable with the address you used to open RomM, for example `http://192.168.1.100:8080`. Add a second variable, `HALCYON_ROMM_APIKEY`, with the token as its value. Apply the changes.
+Run `nano halcyon.env` and add these two lines below any Seerr settings. Use the RomM address that works from both your Docker host and the computer you're playing on. Paste the token after `HALCYON_ROMM_APIKEY=`.
 
-If you're using Compose instead, save the token as the value of `ROMM_API_TOKEN` in a private `.env` file next to Halcyon's `compose.yaml`. Add these two lines under `environment` alongside `HALCYON_JELLYFIN_URL`. If you left out `environment:` earlier, add it back first. Run `docker compose up -d` to apply the changes.
-
-```yaml
-      HALCYON_ROMM_URL: http://192.168.1.100:8080
-      HALCYON_ROMM_APIKEY: ${ROMM_API_TOKEN:?Set ROMM_API_TOKEN}
+```text
+HALCYON_ROMM_URL=http://192.168.1.100:8081
+HALCYON_ROMM_APIKEY=
 ```
 
-Use the `HALCYON_` variables so [the key stays on the server](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/operator-defaults.ts). Keep the token out of screenshots and don't share the Unraid template or the `.env` file.
+Save the file. The `HALCYON_` variables [keep the keys on the server](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/operator-defaults.ts). Now go ahead and apply the changes.
+
+```bash
+docker compose config --quiet
+docker compose up -d halcyon
+```
 
 Reload Halcyon and open **Settings → Video Games**. Turn on **Enable video game section**, then go into **Platforms** and turn on **Game Boy Advance**. That last one is [off by default](https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/settings.ts). Apply your changes and go find the game section.
 

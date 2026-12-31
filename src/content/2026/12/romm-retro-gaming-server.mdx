@@ -1,9 +1,9 @@
-export const title = "Build a retro gaming server with RomM on Unraid or Docker"
+export const title = "Build a retro gaming server with RomM and Docker Compose"
 export const description = "Set up RomM with Docker Compose, scan your ROM collection for box art and play a Game Boy Advance game in your browser. Then pick up your save on another computer."
 export const date = "2026-12-30T12:00:00-08:00"
 export const authors = ["Brandon Hopkins"]
 export const categories = ["Guides"]
-export const tags = ["Gaming", "Self-Host", "Docker", "Homelab", "Unraid"]
+export const tags = ["Gaming", "Self-Host", "Docker", "Homelab"]
 export const cover = "/docs-static/img/2026/12/romm-retro-gaming-server/cover.jpg"
 
 If I put a Game Boy Advance game on my NAS, I can get to it from just about any computer in the house. Now, if I play for a couple hours on my desktop and go grab my laptop, where's my save? Probably still on the desktop.
@@ -18,12 +18,19 @@ I'm going to use one game to get this going. That way if RomM can't find it we c
 
 ## Where do the ROMs go?
 
-If you need something to try, [Anguna is a homebrew Game Boy Advance game](https://gauauu.itch.io/anguna) you can get directly from the developer. Download `anguna.zip`, extract it and put the `.gba` file in the `gba` folder below. You can also use a game from your own collection.
+On a server with [Docker Compose installed](/7-docker-basics-for-beginners), go ahead and make a folder for the games and another one for RomM's data.
 
-On Unraid I'd create a share called `games`. Inside that share, make a folder called `roms` and then a folder for each system you have. Here's an example using [RomM's default folder layout](https://docs.romm.app/latest/getting-started/folder-structure/).
+```bash
+mkdir -p ~/romm/library/roms/gba ~/romm/appdata
+cd ~/romm
+```
+
+If you need something to try, [Anguna is a homebrew Game Boy Advance game](https://gauauu.itch.io/anguna) you can get directly from the developer. Download `anguna.zip`, extract it and copy the `.gba` file into `~/romm/library/roms/gba/` on the server. You can also use a game from your own collection.
+
+Here's what [RomM's default folder layout](https://docs.romm.app/latest/getting-started/folder-structure/) looks like once you add a couple more systems.
 
 ```text
-/mnt/user/games/
+~/romm/library/
 ├── roms/
 │   ├── gba/
 │   │   └── Anguna.gba
@@ -34,42 +41,37 @@ On Unraid I'd create a share called `games`. Inside that share, make a folder ca
 
 I've named the file `Anguna.gba` here. You can leave the original filename alone. Some systems need firmware under `bios`. You can leave that folder empty for this one.
 
-The part I'd double-check is the folder you're giving Docker. We're going to mount **`/mnt/user/games`** at `/romm/library`. RomM looks for `roms` inside that folder. Give it `/mnt/user/games/roms` and now it's looking for `roms/roms`.
+The part I'd double-check is the folder you're giving Docker. We're going to mount `./library` at `/romm/library`. RomM looks for `roms` inside that folder. Give it `./library/roms` and now it's looking for `roms/roms`.
 
 Already have your games organized differently? Check the [other layouts and folder aliases](https://docs.romm.app/latest/getting-started/folder-structure/) before renaming everything. If you're trying this out with a copy of a couple games, you can leave your existing library alone.
 
-## Installing RomM on Unraid
+## Install RomM with Docker Compose
 
-You can install the official RomM and MariaDB templates individually through Community Apps. If you go that route, follow [RomM's Unraid instructions](https://docs.romm.app/latest/install/unraid/) to put both containers on the same custom Docker network.
-
-I'm going to use Docker Compose so we can start both containers together. On Unraid, open **Apps** and install **Docker Compose Manager**. Go over to the **Docker** tab, scroll down to the Compose section and click **Add New Stack**. Name it `romm`.
-
-Click the gear next to the stack and open **Edit Stack**. We'll use the environment file for the paths and passwords and **Edit Compose** for the YAML below.
-
-If you're on a regular Linux server with [Docker and Compose installed](/7-docker-basics-for-beginners), open a terminal and run the following instead. Put the game in `~/romm/library/roms/gba/`.
-
-```bash
-mkdir -p ~/romm/library/roms/gba ~/romm/appdata
-cd ~/romm
-umask 077
-nano .env
-```
+We've got two containers here. RomM runs the web interface and scans your games. MariaDB keeps track of what it finds. I'm keeping both in their own Compose project so we can start and stop them together.
 
 ### Set the paths and passwords
 
-On Unraid, open the stack's environment file. On Linux, you're already editing `.env`. Drop this in and fill in the three empty values before saving.
+From `~/romm`, create a private `.env` file.
+
+```bash
+touch .env
+chmod 600 .env
+nano .env
+```
+
+Drop this in and fill in the three empty values before saving.
 
 ```text
-ROMM_LIBRARY=/mnt/user/games
-ROMM_DATA=/mnt/user/appdata/romm
+ROMM_LIBRARY=./library
+ROMM_DATA=./appdata
 MARIADB_ROOT_PASSWORD=
 MARIADB_PASSWORD=
 ROMM_AUTH_SECRET_KEY=
 ```
 
-For the Linux folders we just made, change the first two values to `./library` and `./appdata`. If you've got your games on another drive, use the full path to the folder containing `roms`.
+If you've already got games on another drive, change `ROMM_LIBRARY` to the full path of the folder containing `roms`. For example, if the game is in `/data/games/roms/gba`, use `ROMM_LIBRARY=/data/games`. I'd keep `appdata` on local storage for the database.
 
-Run this in a terminal three times. Use a different result for each blank line.
+Run this in a second terminal three times. Use a different result for each blank line.
 
 ```bash
 openssl rand -hex 32
@@ -79,7 +81,7 @@ The first password is for the database administrator. RomM gets the second one, 
 
 ### Start the containers
 
-On Unraid open **Edit Compose**. On Linux save `.env`, then run `nano compose.yaml` in the same directory.
+Save `.env`, then run `nano compose.yaml` in the same directory.
 
 I'm using [RomM 5.5.2](https://github.com/rommapp/romm/releases/tag/5.5.2) with a fresh MariaDB database. I've changed a few things from their [example Compose file](https://github.com/rommapp/romm/blob/5.5.2/examples/docker-compose.example.yml) so you can see where everything lives on the host.
 
@@ -92,7 +94,7 @@ services:
       romm-db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "8081:8080"
     environment:
       DB_HOST: romm-db
       DB_NAME: romm
@@ -125,9 +127,9 @@ services:
       retries: 5
 ```
 
-Do note that `8080` is a pretty popular port. If something else is using it, change the mapping to `"8081:8080"` and use `8081` when you open RomM. The database only needs to talk to RomM over Docker's network, so we can leave port `3306` off the host entirely.
+If you followed [my Servarr guide](/ultimate-home-server-part-3-arr-stack), qBittorrent already has port `8080`. That's why I'm using `8081` on the left. RomM still listens on `8080` inside the container. If `8081` is taken too, change the number on the left and use that port in your browser. MariaDB only needs to talk to RomM over Docker's network.
 
-Save both files. In Unraid click **Compose Up**. On Linux, run these from `~/romm`.
+Save the file and run these from `~/romm`.
 
 ```bash
 docker compose config --quiet
@@ -135,9 +137,9 @@ docker compose up -d
 docker compose ps
 ```
 
-Give MariaDB a minute to initialize. Once it's healthy, RomM will start. If it keeps restarting, check the container logs in Unraid or run `docker compose logs --tail=80 romm romm-db` in your terminal.
+Give MariaDB a minute to initialize. Once it's healthy, RomM will start. If it keeps restarting, run `docker compose logs --tail=80 romm romm-db` in your terminal.
 
-Open `http://192.168.1.100:8080`, replacing `192.168.1.100` with your server's LAN address. Keep this on your home network and go ahead and finish the setup wizard right away. The first person to create an account gets administrator access.
+Open `http://192.168.1.100:8081`, replacing `192.168.1.100` with your server's LAN address. Keep this on your home network and go ahead and finish the setup wizard right away. The first person to create an account gets administrator access.
 
 ## Scan your first game
 
@@ -149,7 +151,7 @@ Open **Scan** (`/scan` on your RomM server), leave hash calculation and Hasheous
 
 That's [Anguna on the demo server](https://demo.romm.app/rom/86). You might just see the filename on yours. There are two different things to check here.
 
-If RomM found **zero games**, open the RomM container's console in Unraid and run `ls -la /romm/library/roms/gba`. With Compose you can check the same thing from the host.
+If RomM found **zero games**, check what the container can see. Run this from `~/romm`.
 
 ```bash
 docker compose exec romm ls -la /romm/library/roms/gba
@@ -166,7 +168,7 @@ For more box art, I like [ScreenScraper](https://docs.romm.app/latest/getting-st
       SCREENSCRAPER_PASSWORD: ${SCREENSCRAPER_PASSWORD}
 ```
 
-Save and run **Compose Up** again or `docker compose up -d`. Select ScreenScraper on the Scan page and run an **Unmatched** scan. A [Quick scan](https://docs.romm.app/latest/getting-started/first-scan/) skips games already in the database, which is handy when you add new files but won't help us much here.
+Save and run `docker compose up -d romm`. Select ScreenScraper on the Scan page and run an **Unmatched** scan. A [Quick scan](https://docs.romm.app/latest/getting-started/first-scan/) skips games already in the database, which is handy when you add new files but won't help us much here.
 
 ## Play on one computer and pick up on another
 
@@ -176,7 +178,7 @@ Pair a controller with the computer you're playing on. If the buttons don't do a
 
 Save from inside the game, give it a few seconds to sync and check **Save data** on the game's page. Now sign into RomM on another computer with the same account, open the same game and load your save. This is the test I'd do before putting a whole lot of time into anything.
 
-A save state is a little different. It lets you stop right in the middle of something and resume at that exact spot, but you need a compatible emulator core to load it. I do recommend using the game's own save option when you can. [RomM keeps both](https://docs.romm.app/latest/using/saves-and-states/) in `/romm/assets`. On Unraid that's `/mnt/user/appdata/romm/assets` with our setup, so remember that folder when you back up the database and your games.
+A save state is a little different. It lets you stop right in the middle of something and resume at that exact spot, but you need a compatible emulator core to load it. I do recommend using the game's own save option when you can. [RomM keeps both](https://docs.romm.app/latest/using/saves-and-states/) in `/romm/assets`. With our setup that's `~/romm/appdata/assets` on the server, so remember that folder when you back up the database and your games.
 
 There's also [Netplay](https://docs.romm.app/latest/using/netplay/) if you want to play together. It takes some extra configuration and the RomM team warns about disconnects and games getting out of sync on the nightly build. I'd start with single player.
 

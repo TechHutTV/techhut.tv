@@ -32,12 +32,17 @@
     "Custom storefronts and VHS or DVD cases",
     "Keyboard, gamepad and touch controls",
     "Jellyfin, Plex and Emby playback",
+    "Movie requests through Seerr",
     "RomM and EmulationStation game shelves"
   ],
   "sources": [
     "https://github.com/halcyon-video/halcyon-video#readme",
     "https://github.com/halcyon-video/halcyon-video/blob/master/LICENSE",
     "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/docker-compose.yml",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/public/user-assets/README.md",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/operator-defaults.ts",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/tools/seerr-user-auth.mjs",
+    "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/streaming-catalog.ts",
     "https://github.com/halcyon-video/halcyon-video/blob/v0.34.1/src/romm.ts",
     "https://github.com/rommapp/romm/blob/5.5.2/backend/endpoints/responses/base.py",
     "https://github.com/halcyon-video/halcyon-video/releases/tag/v0.30.0"

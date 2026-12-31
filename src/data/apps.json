@@ -2193,7 +2193,8 @@
     "description": "Manage media requests and migrate an existing Overseerr installation.",
     "coverage": [
       "/seerr-overseerr-migration",
-      "/ultimate-home-server-part-3-arr-stack"
+      "/ultimate-home-server-part-3-arr-stack",
+      "/halcyon-video-self-hosted-video-store"
     ],
     "icon": "/app-icons/seerr.png",
     "videos": [

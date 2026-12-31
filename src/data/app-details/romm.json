@@ -38,7 +38,7 @@
   "sources": [
     "https://romm.app/",
     "https://github.com/rommapp/romm/blob/master/LICENSE",
-    "https://docs.romm.app/latest/install/unraid/",
+    "https://github.com/rommapp/romm/blob/5.5.2/examples/docker-compose.example.yml",
     "https://docs.romm.app/latest/getting-started/metadata-providers/",
     "https://docs.romm.app/latest/using/in-browser-play/emulatorjs/",
     "https://docs.romm.app/latest/using/saves-and-states/",
